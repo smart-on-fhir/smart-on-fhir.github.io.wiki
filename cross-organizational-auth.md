@@ -1,6 +1,7 @@
 ## Thinking about Cross-organization Data Access
 
 This is a first-pass sketch. The approach relies on https://tools.ietf.org/html/rfc7523 for two purposes:
+
 1. JWT Client Authentication
 2. JWT Authorization Grants
 
