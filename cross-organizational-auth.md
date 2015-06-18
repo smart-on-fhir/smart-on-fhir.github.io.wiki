@@ -82,7 +82,7 @@ The following claims are required (note the similarity to claims in the Authoriz
 |claim |required? |description |
 |------|----------|------------|
 iss |required | URI rep requesting EHR's issuer URI
-sub |required | The OAuth `client_id` by which EHR B know of EHR A. This is likely the same as `iss`
+sub |required | The OAuth `client_id` by which EHR B knows EHR A. This is likely the same as `iss`
 aud|required|EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
 exp|required|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
 jti|required|A nonce string value that uniquely identifies this authentication JWT
