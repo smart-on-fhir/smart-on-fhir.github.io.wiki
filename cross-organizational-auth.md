@@ -13,7 +13,7 @@ The authorization JWT contains the details a remote EHR's authorization server s
  * Data required (`requested_scopes`, e.g. "patient/*.read")
  * Requesting user (`requesting_practitioner`, a FHIR Practitioner resource)
  * Level of assurance of the requesting user's identity (`acr`, e.g. NIST level 0-4)
- * Reason for request (`reason_for_request`, treatment? payment? operations? research? ...)
+ * Reason for request (`reason_for_request`, treatment? payment? research? ...)
 
 It also contains claims to necessary to ensure the security of the exchange (expiration time, issuer, subject, a token identifier -- see https://tools.ietf.org/html/rfc7523 for deatils):
 
