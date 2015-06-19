@@ -31,6 +31,16 @@ This function allows the app to subscribe to messaging event from the EHR. When 
 
 This function allows the app to publish messaging events to the EHR.
 
+## Rationale
+
+This de-coupling allows the app to use a consistent interface even across diverse infrastructures where, for example:
+
+ * Some EHRs embed a browser widget in a thick-client frame, where new functions can be programmatically added to the `window` object from the embedding framework.
+
+ * Some EHRs run in a browser where the `window` object of a launched app can't be altered without client opt-in.
+
+The thick-client-embedded apps might simply bridge to the thick-client via inter-process communication, where the browser-embedded apps might use a web socket to talk to the EHR's server. But by abstracting the process out to the point where the app just includes a single JavaScript file, these differences can be made invisible to the app. A consistent interface is provided in either case.
+ 
 ## Applying to the use cases above
 
 
