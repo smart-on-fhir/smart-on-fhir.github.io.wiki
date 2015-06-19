@@ -17,7 +17,7 @@ For apps that run embedded inside the EHR, there are some key use cases SMART do
 At launch time, the EHR's `access_token` response already contains some EHR UX-specific data, including the URL for a set of stylesheet properties. This response could be augmented with another field:
 
 ```
-  "smart_messaging_js": "https://my-ehr.example.org/prod/js/ehr-messaging.js"
+  "smart_messaging_js": "https://my-ehr.example.org/prod/ehr-messaging.js"
 ```
 
 This property indicates the URL of a JavaScript file the app can dynamically include (at launch time) to provide a global `SMART` object with the following capabilities:
