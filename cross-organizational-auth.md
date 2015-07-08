@@ -35,7 +35,7 @@ It also contains claims to necessary to ensure the security of the exchange (exp
 
 |claim |required? |description |
 |------|----------|------------|
-iss |required | URI rep requesting EHR's issuer URI.
+iss |required | Requesting EHR's issuer URI.
 sub |required | EHR A's id for the user on whose behalf this request is being made. Matches `requesting_practitioner.id`
 aud|required| EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
 exp|required|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
@@ -91,7 +91,7 @@ The following claims are required. Note the similarity to claims in the Authoriz
 
 |claim |required? |description |
 |------|----------|------------|
-iss |required | URI rep requesting EHR's issuer URI
+iss |required | Requesting EHR's issuer URI
 sub |required | The OAuth `client_id` by which EHR B knows EHR A. This is likely the same as `iss`
 aud|required|EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
 exp|required|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
