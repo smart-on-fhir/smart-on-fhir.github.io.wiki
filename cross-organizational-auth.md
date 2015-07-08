@@ -5,6 +5,16 @@ This is a first-pass sketch. The approach relies on https://tools.ietf.org/html/
 1. JWT Client Authentication
 2. JWT Authorization Grants
 
+### Open questions / discussion
+
+##### Server-to-server vs. a browser-based OAuth flow?
+This proposal allows one EHR system to interact directly with another, on a user's behalf. Alternatively, we could actively involve the user with an in-browser flow. There are trade-offs here, but in our estimation usability was key (fewer steps for the user, and a more integrated experience).
+
+
+##### Need for authentication JWT *and* authorization JWT?
+
+An authorization JWT could be used to authenticate the client, too. We've chosen to use a separate authentication claim because we can imagine downstream use cases where a third party might generate an authorization JWT to be presented by an authenticated app. And we wanted one consistent set of processing rules regardless. But this may be over-engineering ([YAGNI](https://en.wikipedia.org/wiki/You_aren't_gonna_need_it)?).
+
 ### High-level interaction
 
 ![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=T3ZlciBFSFIgQSBBcHA6IFdhbnRzIGFjY2VzcyB0byBhbgAZBUIgUmVzb3J1Y2UKACQJIC0-ADIIdXRoeiBTZXJ2ZXI6IEluaXRpYXRlIHJlcXVlc3QgKGRldGFpbHMgb3V0IG9mIGJhbmQpCgpub3RlIG8AdQsAOQ1NZWQAOA1pbiBhY2NvcmRhbmNlIHdpdGgAgTAHcG9saWNpZXMuICAANB9QcmVwYXIAgQ8JOlxuIDEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVCBcbiAyABIWZW50aWMAIAkKfSAtLT4AQAYAgRwFYXBwJ3MgcHJpdmF0ZSBrZXkgKFJTQSBTSEEtMjU2KQoKAIJFCACCNQstPgCCagYAgkYOIFBPU1QgaHR0cHM6Ly97dG9rZW4gdXJsfQCBUyBPU1QgYm9keTogXG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAghMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QAHANAIJsDn0KAIQ_EACCMRBWYWxpZGF0ZSBKV1RzAA0hSXNzdWUgbmV3IE9BdXRoIEEAhgoGVACCcgUAhHwOXG4AhQMJQgCFAwk6XG57XG4iAIZBBl8AgykFIjogInNlY3JldC0AgzkFLXh5eiIsXG4iZXhwaXJlc19pbiI6IDMwMCxcbi4uLlxufQCBMyAgUmVjb3JkIGFjAIUlBWFzIGEgZGlzY2xvc3VyZSBvZiBQSEkuICAAhGAGAIREDgCEYAYAhyoQWwCHbwlrZW4gcmVzcG9uc2VdAIUTFACHcgtwcDogUmV0dXIAhx0FADYKAIdiFQ&s=qsd)
