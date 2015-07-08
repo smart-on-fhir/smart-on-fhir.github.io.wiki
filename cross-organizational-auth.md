@@ -86,7 +86,7 @@ jti|required|A nonce string value that uniquely identifies this authentication J
 
 ### Details about Authentication JWT
 
-The following claims are required (note the similarity to claims in the Authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
+The following claims are required. Note the similarity to claims in the Authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
 
 |claim |required? |description |
