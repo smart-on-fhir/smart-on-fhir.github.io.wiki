@@ -15,6 +15,13 @@ This proposal allows one EHR system to interact directly with another, on a user
 
 An authorization JWT could be used to authenticate the client, too. We've chosen to use a separate authentication claim because we can imagine downstream use cases where a third party might generate an authorization JWT to be presented by an authenticated app. And we wanted one consistent set of processing rules regardless. But this may be over-engineering ([YAGNI](https://en.wikipedia.org/wiki/You_aren't_gonna_need_it)?).
 
+##### Extract patient matching?
+
+The design below is silent about how patient matching should occur. It might be worth factoring the "match" step into a separate operation, which would then be called like:
+
+1. EHR A calls EHR B's "match" to obtain a match iD (opaque string representing the match).
+2. EHR A passes the match string as a claim in the authorization JWT (rather than including a `Patient` resource directly.
+
 ### High-level interaction
 
 ![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=T3ZlciBFSFIgQSBBcHA6IFdhbnRzIGFjY2VzcyB0byBhbgAZBUIgUmVzb3J1Y2UKACQJIC0-ADIIdXRoeiBTZXJ2ZXI6IEluaXRpYXRlIHJlcXVlc3QgKGRldGFpbHMgb3V0IG9mIGJhbmQpCgpub3RlIG8AdQsAOQ1NZWQAOA1pbiBhY2NvcmRhbmNlIHdpdGgAgTAHcG9saWNpZXMuICAANB9QcmVwYXIAgQ8JOlxuIDEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVCBcbiAyABIWZW50aWMAIAkKfSAtLT4AQAYAgRwFYXBwJ3MgcHJpdmF0ZSBrZXkgKFJTQSBTSEEtMjU2KQoKAIJFCACCNQstPgCCagYAgkYOIFBPU1QgaHR0cHM6Ly97dG9rZW4gdXJsfQCBUyBPU1QgYm9keTogXG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAghMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QAHANAIJsDn0KAIQ_EACCMRBWYWxpZGF0ZSBKV1RzAA0hSXNzdWUgbmV3IE9BdXRoIEEAhgoGVACCcgUAhHwOXG4AhQMJQgCFAwk6XG57XG4iAIZBBl8AgykFIjogInNlY3JldC0AgzkFLXh5eiIsXG4iZXhwaXJlc19pbiI6IDMwMCxcbi4uLlxufQCBMyAgUmVjb3JkIGFjAIUlBWFzIGEgZGlzY2xvc3VyZSBvZiBQSEkuICAAhGAGAIREDgCEYAYAhyoQWwCHbwlrZW4gcmVzcG9uc2VdAIUTFACHcgtwcDogUmV0dXIAhx0FADYKAIdiFQ&s=qsd)
