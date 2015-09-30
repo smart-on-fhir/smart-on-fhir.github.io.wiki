@@ -46,13 +46,32 @@ To protect against token forgery and interception, the FHIR resource server must
 ### Underlying Standards
 
 * [HL7 FHIR RESTful API](http://www.hl7.org/fhir/http.html)
-* [RFC 2616](https://www.ietf.org/rfc/rfc2616.txt), IETF Hypertext Transfer Protocol – HTTP/1.1
-* [RFC 3986](https://www.ietf.org/rfc/rfc3986.txt), IETF Uniform Resource Identifier (URI): Generic Syntax
-* [RFC 5246](https://tools.ietf.org/html/rfc5246), The Transport Layer Security Protocol, V1.2
-* [RFC 6749](https://tools.ietf.org/html/rfc6749), 2.0 Authorization Framework
-* [RFC 7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
+* [RFC2616](https://www.ietf.org/rfc/rfc2616.txt), IETF Hypertext Transfer Protocol – HTTP/1.1
+* [RFC3986](https://www.ietf.org/rfc/rfc3986.txt), IETF Uniform Resource Identifier (URI): Generic Syntax
+* [RFC5246](https://tools.ietf.org/html/rfc5246), The Transport Layer Security Protocol, V1.2
+* [RFC6749](https://tools.ietf.org/html/rfc6749), The OAuth 2.0 Authorization Framework
+* [RFC6750](http://tools.ietf.org/html/rfc6750), The OAuth 2.0 Authorization Framework: Bearer Token Usage
+* [RFC7517](http://www.ietf.org/mail-archive/web/ietf-announce/current/msg14146.html), JSON Web Key
+* [RFC7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
 Authorization Grants
 * [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
+
+### Terminology
+
+This profile inherits terminology from the standards referenced above.  
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this specification are to be interpreted as described in [RFC2119](https://www.ietf.org/rfc/rfc2119.txt).
+
+Table 1 below defines some of the terms defined in the standards referenced above and used in this profile specification. The definitions in the table are customized to apply to this specification and are not meant to supersede or modify the terms’ original authoritative definitions in the respective standards.
+
+|Term |Description |
+|------|----------|------------|
+Access token |  A token that EHR-B issues to EHR-A (as client to EHR-B) and which EHR-A then passes to EHR-B's FHIR resource server as proof of access authorization.
+Authorization endpoint | EHR-B's authorization server endpoint (URI) to which EHR-A submits authorization requests; the authorization endpoint authenticates EHR-A's identity and approves or denies authorization requests.
+Authorization server | A server that implements the OAuth 2.0 authorization endpoint, token endpoint, and optionally other OAuth endpoints, and issues authorization tokens to clients.  In this specification, EHR-A's authorization server, having authorized an internal request for an external FHIR resource, then acts as a client to EHR-B's authorization server to present the request on behalf of the end user.  
+Client | A software entity that requests OAuth access tokens from an authorization server.
+FHIR resource | A health-information resource defined using the HL7 FHIR standard.
+Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits authorization and authentication JWTs in order to receive access tokens.  
 
 ### Actors and Transactions
 
@@ -62,9 +81,9 @@ Authorization Grants
 
 ### Sequence Diagram 
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQSAAFQUgU2VydmVyOiAADgdlbmQgdXNlciBpbml0aWF0ZXNcbnJlcXVlc3QgKG91dHNpZGUgc2NvcGUgb2YgcHJvZmlsZSkAWQZvdmVyAEYWUHJlcGFyZSAAQwc6XG4xLiBDcmVhdGUgYW5kIHNpZ24gYXV0aG9yaXphdGlvbiBKV1RcbjIAEBZlbnRpYwAeCQoAgT0SIC0-AIFgBUIAgVYPUE9TVCBodHRwczovL3t0b2tlbl91cml9AIINEgAqEAA1BmJvZHk6XG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAgWMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QKwBxDACCPg59AIQjBwCDQgkAgjIQVmFsaWRhdGUgSldUcwCDNwVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgACEHZGVuaWVkAIM4BQCDGQ4AgzUIAIUSEFsALA1dCmVsc2UARQgAhDQIZWQAgSEfSXNzdWUgbmV3IE9BdXRoIEEAgS8GVG9rZW46XG57XG4iAIFCBl8AhBkFIjoic2VjcmV0LQCEKAUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgRwzAIUBBSByZXNwb25zZV0KZW5kAIcMIwCHPQZwcmVzZW50cwCCTAgARgZ0b1xuAIV5BSdzIEZISVIgcwCGDwZ0bwCCdQdcbgCCJgogcmVzb3VyY2VzLiAAhi0dAEUFAIgmCEdFAIY9C2ZoaXJfYmFzZQCGRwUvUGF0aWVudC8xMjMAhDwRADgNQXNzdXJlIHRoYXQAgX8HaXMgdmFsaWRcbmFuZAATBml0AINTCgCBYAhcbnRvIHRoZQCBMwkgYmVpbmcAiFcIZWQAhGMGAEYFAIJaBgpSZXR1cm4AggkGAC0JdG8AigUGAIR-BwCBVwsAhGwXewCCJQhUeXBlOiAiAIFkByIsICJiaXJ0aERhdGUiOi4uLgCISwcAhi4ZUmVjb3JkIGFjAIlnBWFzIGEgZGlzY2xvAIINBW9mIFBISQCFWwZpbgCBOwwAgnoRAIYUGQAqDmVuZA&s=default)
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQSAAFQUgU2VydmVyOiAgKE91dHNpZGUgdGhlIHNjb3BlIG9mIHRoaXMgcHJvZmlsZSlcbkFuADYHZW5kIHVzZXIgaGFzIHJlcXVlc3RlZCBhY2Nlc3NcbnRvIGEgRkhJUiByZXNvdXJjZSBoZWxkIGJ5AHgFQiwgYW5kXG4AdxIASwVhZ3JlZWQgdG8gYWN0IG9uIHRoZVxuZW5kLXVzZXIncyBiZWhhbGYgaW4AcwhpbmcAgTMFAGUJAIFrBm92ZXIAgVgWUHJlcGFyZQCBMwg6XG4xLiBDcmVhdGUgYW5kIHNpZ24gYXV0aG9yaXphdGlvbiBKV1RcbjIAEBZlbnRpYwAeCQoAgUUTLT4AgXQGAIJoD1BPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDHxIAKhAANQZib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFjEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgj4OfQCFNQcAg0IJAIIyEFZhbGlkYXRlIEpXVHMAgzcFbWVkaWF0ZVxuAIUIBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFLwcgZGVuaWVkAIM4BQCDGQ4AgzUIAIYkEFsALA1dCmVsc2UARQgAhDQIZWQAgSEfSXNzdWUgbmV3IE9BdXRoIEEAgS8GVG9rZW46XG57XG4iAIZQBl8AhBkFIjoic2VjcmV0LQCEKAUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgRwzAIUBBSByZXNwb25zZV0KZW5kAIgeIwCITwZwcmVzZW50cwCCTAgARgZ0bwCHZgZCJ3MAiBAGcwCHZwYAh10FAIgsBgCCJgoAiCoJcy4gAIYtHQCIWwUAiTgIR0UAhj0LZmhpcl9iYXNlAIZHBS9QYXRpZW50LzEyMwCEPBEAOA1Bc3N1cmUgdGhhdACBfwdpcyB2YWxpZFxuYW5kABMGaXQAg1MKAIFgCACJbQUAiHQNYmVpbmcAihAKAIRjBgBGBQCCWgYKUmV0dXJuAIoWD3RvAIsXBgCEfgcAgVcLAIRsF3sAilgIVHlwZTogIgCBZAciLCAiYmlydGhEYXRlIjouLi4AiEsHAIYuGVJlY29yZCBhYwCJZwVhcyBhIGRpc2NsbwCCDQVvZiBQSEkAhVsGaW4AgTsMAIJ6EQCGFBkAKw0gZXJyb3IAhFcF&s=default)
 
-[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQSAAFQUgU2VydmVyOiAADgdlbmQgdXNlciBpbml0aWF0ZXNcbnJlcXVlc3QgKG91dHNpZGUgc2NvcGUgb2YgcHJvZmlsZSkAWQZvdmVyAEYWUHJlcGFyZSAAQwc6XG4xLiBDcmVhdGUgYW5kIHNpZ24gYXV0aG9yaXphdGlvbiBKV1RcbjIAEBZlbnRpYwAeCQoAgT0SIC0-AIFgBUIAgVYPUE9TVCBodHRwczovL3t0b2tlbl91cml9AIINEgAqEAA1BmJvZHk6XG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAgWMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QKwBxDACCPg59AIQjBwCDQgkAgjIQVmFsaWRhdGUgSldUcwCDNwVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgACEHZGVuaWVkAIM4BQCDGQ4AgzUIAIUSEFsALA1dCmVsc2UARQgAhDQIZWQAgSEfSXNzdWUgbmV3IE9BdXRoIEEAgS8GVG9rZW46XG57XG4iAIFCBl8AhBkFIjoic2VjcmV0LQCEKAUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgRwzAIUBBSByZXNwb25zZV0KZW5kAIcMIwCHPQZwcmVzZW50cwCCTAgARgZ0b1xuAIV5BSdzIEZISVIgcwCGDwZ0bwCCdQdcbgCCJgogcmVzb3VyY2VzLiAAhi0dAEUFAIgmCEdFAIY9C2ZoaXJfYmFzZQCGRwUvUGF0aWVudC8xMjMAhDwRADgNQXNzdXJlIHRoYXQAgX8HaXMgdmFsaWRcbmFuZAATBml0AINTCgCBYAhcbnRvIHRoZQCBMwkgYmVpbmcAiFcIZWQAhGMGAEYFAIJaBgpSZXR1cm4AggkGAC0JdG8AigUGAIR-BwCBVwsAhGwXewCCJQhUeXBlOiAiAIFkByIsICJiaXJ0aERhdGUiOi4uLgCISwcAhi4ZUmVjb3JkIGFjAIlnBWFzIGEgZGlzY2xvAIINBW9mIFBISQCFWwZpbgCBOwwAgnoRAIYUGQAqDmVuZA&s=default)
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQSAAFQUgU2VydmVyOiAgKE91dHNpZGUgdGhlIHNjb3BlIG9mIHRoaXMgcHJvZmlsZSlcbkFuADYHZW5kIHVzZXIgaGFzIHJlcXVlc3RlZCBhY2Nlc3NcbnRvIGEgRkhJUiByZXNvdXJjZSBoZWxkIGJ5AHgFQiwgYW5kXG4AdxIASwVhZ3JlZWQgdG8gYWN0IG9uIHRoZVxuZW5kLXVzZXIncyBiZWhhbGYgaW4AcwhpbmcAgTMFAGUJAIFrBm92ZXIAgVgWUHJlcGFyZQCBMwg6XG4xLiBDcmVhdGUgYW5kIHNpZ24gYXV0aG9yaXphdGlvbiBKV1RcbjIAEBZlbnRpYwAeCQoAgUUTLT4AgXQGAIJoD1BPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDHxIAKhAANQZib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFjEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgj4OfQCFNQcAg0IJAIIyEFZhbGlkYXRlIEpXVHMAgzcFbWVkaWF0ZVxuAIUIBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFLwcgZGVuaWVkAIM4BQCDGQ4AgzUIAIYkEFsALA1dCmVsc2UARQgAhDQIZWQAgSEfSXNzdWUgbmV3IE9BdXRoIEEAgS8GVG9rZW46XG57XG4iAIZQBl8AhBkFIjoic2VjcmV0LQCEKAUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgRwzAIUBBSByZXNwb25zZV0KZW5kAIgeIwCITwZwcmVzZW50cwCCTAgARgZ0bwCHZgZCJ3MAiBAGcwCHZwYAh10FAIgsBgCCJgoAiCoJcy4gAIYtHQCIWwUAiTgIR0UAhj0LZmhpcl9iYXNlAIZHBS9QYXRpZW50LzEyMwCEPBEAOA1Bc3N1cmUgdGhhdACBfwdpcyB2YWxpZFxuYW5kABMGaXQAg1MKAIFgCACJbQUAiHQNYmVpbmcAihAKAIRjBgBGBQCCWgYKUmV0dXJuAIoWD3RvAIsXBgCEfgcAgVcLAIRsF3sAilgIVHlwZTogIgCBZAciLCAiYmlydGhEYXRlIjouLi4AiEsHAIYuGVJlY29yZCBhYwCJZwVhcyBhIGRpc2NsbwCCDQVvZiBQSEkAhVsGaW4AgTsMAIJ6EQCGFBkAKw0gZXJyb3IAhFcF&s=default)
 
 * An end-user of the EHR in the requesting organization (EHR-A) initiates a request, the details of which are outside the scope of this specification.
 * EHR-A's authorization server prepares and digitally signs each of two JWTs: one describing the access for which authorization is being requested, and the other authenticating EHR-A's own identity (as pre-registered with EHR-B).
@@ -77,6 +96,13 @@ Authorization Grants
 * EHR-B returns the authorized resource to EHR-A.  
 
 ### Details
+
+#### Requester Registration
+
+In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server. 
+
+The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key in by either sending the public key directly in the jwks field or by registering a jwks_uri that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that clients use a jwks_uri if possible as this allows for key rotation more easily.
+The jwks field or the content available from the jwks_uri of a client MUST contain a public key in JWK Set format.
 
 #### Authorization JWT
 
