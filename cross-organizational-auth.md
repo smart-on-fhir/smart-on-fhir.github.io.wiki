@@ -1,46 +1,84 @@
-## Thinking about Cross-organization Data Access
+# Cross-Organization Data Access Profile 
 
-This is a working draft of an OAuth 2.0 profile for an EHR-to-EHR exchange as described in the Argonaut Project's [use case 5](http://argonautwiki.hl7.org/images/e/ec/Argonaut_UseCasesV1-1.pdf). The approach relies on https://tools.ietf.org/html/rfc7523 for two purposes:
+## Status
+This document is a working draft of a OAuth 2.0 profile to support the [EHR-to-EHR use case](http://argonautwiki.hl7.org/images/e/ec/Argonaut_UseCasesV1-1.pdf) defined by [The Argonaut Project](http://argonautwiki.hl7.org/index.php?title=Main_Page).  
 
-1. JWT Client Authentication
-2. JWT Authorization Grants
+## Summary
+This profile of OAuth 2.0 specifies the application programming interface (API) for the organization-to-organization exchange described in the Argonaut Project's use case 5.   This profile enables an electronic health record (EHR) system in one organization to access FHIR resources managed by an EHR system in another organization, on a user's behalf.   
 
-### Open questions / discussion
+The profile implements the authorization code method of granting authorization, as specified in the OAuth 2.0 Authorization Framework [RFC 6749](https://tools.ietf.org/html/rfc6749) and uses JSON Web Tokens [RFC 7523]( https://tools.ietf.org/html/rfc7523) 
+for two purposes:
 
-##### Server-to-server vs. a browser-based OAuth flow?
-This proposal allows one EHR system to interact directly with another, on a user's behalf. Alternatively, we could actively involve the user with an in-browser flow. The arguments for this approach are:
+1. Client Authentication
+2. Authorization Grants
 
-1. The trust relationship is between authorization servers of the two exchanging organizations, enabling each to enforce local institutional policy within its own EHR context.  Essentially, access mediation occurs at two points:  a) when the EHR A authorization server decides whether to grant the end user’s request for a cross-entity query of EHR B’s resources, and b) when the EHR B authorization server decides whether to grant EHR A access to its FHIR resources.  
+The trust relationship between the EHR authorization servers of the two exchanging organizations allows each to enforce local institutional policy within its own EHR context, while enabling access to FHIR resources in accordance with policy agreed upon between the two organizations.  Essentially, access mediation occurs at two points:  
 
-2. EHR A can optionally involve the user in a local browser-based OAuth flow as part of the local access mediation process.  The process that EHR A uses to mediate the end user’s request is outside the scope of this specification.
+1. When the requesting EHR's (EHR-A) authorization server decides whether to grant the end user’s request for a cross-entity query of FHIR resources held by the second organization (EHR-B), and 
 
-3. Usability is key; an OAuth exchange between the two EHR authorization servers involves fewer steps for the user, and a more integrated experience.
+2. When the EHR-B authorization server decides whether to grant EHR-A access to the requested FHIR resources. 
 
+Similarly, the EHR-to-EHR exchange involves two “client” entities – the “client” through which the end-user submits the request, and the EHR-A authorization server, which acts as a “client” in the exchange with EHR-B.  The workflow through which the end-user requests a resource, and the process through which such request is mediated within an organization, are outside the scope of this specification.   **This specification focuses on the application programming interface through which an organization desiring a FHIR resource held by another organization requests and is granted (or denied) access.  **
 
-##### Need for authentication JWT *and* authorization JWT?
+The authorization JWT conveys the identity of the authenticated end user, and contains details about the FHIR resource to which EHR A is requesting access.  The authentication JWT is used to authenticate the identity of the EHR-A authorization server (as “client” to EHR-B).  In advance of this exchange, EHR A will have registered its own identity and end-point URI with EHR B.  The digitally signed authentication JWT confirms that the sender is the registered “client.”  
 
-The EHR-to-EHR exchange involves two “client” entities – the “client” through which the end-user submits the request, and the EHR A authorization server, which acts as a “client” in the exchange with EHR B.  
+While a single authorization JWT could be used for both purposes, this specification calls for the use of separate authentication and authorization JWTs to allow for potential future use cases wherein a third party might generate an authorization JWT that is presented by an EHR that is trusted by the data holder.  Treating authentication and authorization as two separate claims enables support for such use cases under one consistent set of processing rules. 
 
-The authorization JWT conveys the identity of the authenticated end user, and contains details about the data to which EHR A is requesting access.  
+### Limitations
+This specification does not address inter-organizational agreements or specific policies enforced by the organizations involved in the exchange.  
 
-The authentication JWT is used to authenticate the identity of the EHR A server (as “client” to EHR B).  In advance of this exchange, EHR A will have registered its own identity and end-point URI with EHR B.  The digitally signed authentication JWT confirms that the sender is the registered “client.”  
+This specification does not address the workflow involved in enabling an end-user to request an external resource, nor the workflow for presenting the retrieved resource to the end-user.
 
-A single authorization JWT could be used for both purposes. We've chosen to use a separate authentication claim because we can imagine downstream use cases where a third party might generate an authorization JWT to be presented by an EHR that is trusted by the data holder, and we wanted one consistent set of processing rules. But this may be over-engineering ([YAGNI](https://en.wikipedia.org/wiki/You_aren't_gonna_need_it)?).
+The Argonaut EHR-to-EHR use case states as a pre-condition that the requesting EHR knows the patient identifier used by the data holder to identify the individual whose data are being requested.  Therefore, the design described here is silent about how patient matching is accomplished. However, recognizing the challenges associated with patient matching, a developer might choose to implement a "match" step as a separate operation, which could then be called like:
 
-##### Extract patient matching?
+1. EHR-A calls EHR-B's "match" to obtain a match iD (opaque string representing the match).
 
-The Argonaut EHR-to-EHR use case states as a pre-condition that the requesting EHR knows the patient identifier used by the data holder to identify the individual whose data are being requested.  Therefore, the design described here is silent about how patient matching should occur. However, recognizing the challenges associated with patient matching, we speculate that a "match" step might be implemented as a separate operation, which would then be called like:
+2. EHR-A passes the match string as a claim in the authorization JWT (rather than including a `Patient` resource directly.
 
-1. EHR A calls EHR B's "match" to obtain a match iD (opaque string representing the match).
-2. EHR A passes the match string as a claim in the authorization JWT (rather than including a `Patient` resource directly.
+## Security Considerations
 
-### High-level interaction
+The two organizations that operate the EHRs involved in the exchange dictate the rules under which FHIR resources may be requested and accessed.  Each EHR’s authorization server controls security-critical operations, including client registration, authentication, JWT validation, authorized scopes, and the structure and format of access requests.  The implementation and management of the authorization server is critical to the protection of FHIR resources, and to adherence with any agreements in place between the two organizations sharing data.   The use of Transport Layer Security (TLS) to secure links between the two organizations protects against interception of sensitive information, and digital signatures protect against forgery of JWTs.  Each organization will need to implement protections against denial-of-service attacks against the exposed interface.     
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=T3ZlciBFSFIgQSBBcHA6IFdhbnRzIGFjY2VzcyB0byBhbgAZBUIgUmVzb3J1Y2UKACQJIC0-ADIIdXRoeiBTZXJ2ZXI6IEluaXRpYXRlIHJlcXVlc3QgKGRldGFpbHMgb3V0IG9mIGJhbmQpCgpub3RlIG8AdQsAOQ1NZWQAOA1pbiBhY2NvcmRhbmNlIHdpdGgAgTAHcG9saWNpZXMuICAANB9QcmVwYXIAgQ8JOlxuIDEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVCBcbiAyABIWZW50aWMAIAkKfSAtLT4AQAYAgRwFYXBwJ3MgcHJpdmF0ZSBrZXkgKFJTQSBTSEEtMjU2KQoKAIJFCACCNQstPgCCagYAgkYOIFBPU1QgaHR0cHM6Ly97dG9rZW4gdXJsfQCBUyBPU1QgYm9keTogXG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAghMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QAHANAIJsDn0KAIQ_EACCMRBWYWxpZGF0ZSBKV1RzAA0hSXNzdWUgbmV3IE9BdXRoIEEAhgoGVACCcgUAhHwOXG4AhQMJQgCFAwk6XG57XG4iAIZBBl8AgykFIjogInNlY3JldC0AgzkFLXh5eiIsXG4iZXhwaXJlc19pbiI6IDMwMCxcbi4uLlxufQCBMyAgUmVjb3JkIGFjAIUlBWFzIGEgZGlzY2xvc3VyZSBvZiBQSEkuICAAhGAGAIREDgCEYAYAhyoQWwCHbwlrZW4gcmVzcG9uc2VdAIUTFACHcgtwcDogUmV0dXIAhx0FADYKAIdgF04Ah2cQcHA6ICBVc2UAMA50b1xucmV0cmlldmUgRkhJUiByZXNvdXJjZQCGLQkAiHkKQgAcBgCGJQlHRQCGIgtmaGlyIGJhc2UgdXJpfS9QYXRpZW50LzEyMwCCEggAMgsAgUkPIFtyAIFUBgB1CF0K&s=qsd)
+To protect against token forgery and interception, the FHIR resource server must  validate the access token, and assure that the resource requested is within the bounds of the access authorized.  
 
-[edit](http://www.websequencediagrams.com/?lz=T3ZlciBFSFIgQSBBcHA6IFdhbnRzIGFjY2VzcyB0byBhbgAZBUIgUmVzb3J1Y2UKACQJIC0-ADIIdXRoeiBTZXJ2ZXI6IEluaXRpYXRlIHJlcXVlc3QgKGRldGFpbHMgb3V0IG9mIGJhbmQpCgpub3RlIG8AdQsAOQ1NZWQAOA1pbiBhY2NvcmRhbmNlIHdpdGgAgTAHcG9saWNpZXMuICAANB9QcmVwYXIAgQ8JOlxuIDEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVCBcbiAyABIWZW50aWMAIAkKfSAtLT4AQAYAgRwFYXBwJ3MgcHJpdmF0ZSBrZXkgKFJTQSBTSEEtMjU2KQoKAIJFCACCNQstPgCCagYAgkYOIFBPU1QgaHR0cHM6Ly97dG9rZW4gdXJsfQCBUyBPU1QgYm9keTogXG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAghMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QAHANAIJsDn0KAIQ_EACCMRBWYWxpZGF0ZSBKV1RzAA0hSXNzdWUgbmV3IE9BdXRoIEEAhgoGVACCcgUAhHwOXG4AhQMJQgCFAwk6XG57XG4iAIZBBl8AgykFIjogInNlY3JldC0AgzkFLXh5eiIsXG4iZXhwaXJlc19pbiI6IDMwMCxcbi4uLlxufQCBMyAgUmVjb3JkIGFjAIUlBWFzIGEgZGlzY2xvc3VyZSBvZiBQSEkuICAAhGAGAIREDgCEYAYAhyoQWwCHbwlrZW4gcmVzcG9uc2VdAIUTFACHcgtwcDogUmV0dXIAhx0FADYKAIdgF04Ah2cQcHA6ICBVc2UAMA50b1xucmV0cmlldmUgRkhJUiByZXNvdXJjZQCGLQkAiHkKQgAcBgCGJQlHRQCGIgtmaGlyIGJhc2UgdXJpfS9QYXRpZW50LzEyMwCCEggAMgsAgUkPIFtyAIFUBgB1CF0K&s=qsd)
+## Specification
 
-### Details about Authorization JWT
+### Underlying Standards
+
+* [HL7 FHIR RESTful API](http://www.hl7.org/fhir/http.html)
+* [RFC 2616](https://www.ietf.org/rfc/rfc2616.txt), IETF Hypertext Transfer Protocol – HTTP/1.1
+* [RFC 3986](https://www.ietf.org/rfc/rfc3986.txt), IETF Uniform Resource Identifier (URI): Generic Syntax
+* [RFC 5246](https://tools.ietf.org/html/rfc5246), The Transport Layer Security Protocol, V1.2
+* [RFC 6749](https://tools.ietf.org/html/rfc6749), 2.0 Authorization Framework
+* [RFC 7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
+Authorization Grants
+* [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
+
+### Actors and Transactions
+
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQSBBdXRoeiBTZXJ2ZXIgLT4gRUhSLUIACQ06IAAgBWVudGljYXRlIGlkZW50aXR5IAAWLFJlcXVlc3QgYWNjZXNzIHRvIEZISVIgcmVzb3VyY2UAgQgFAGkOAIEFCACBFQ46IE9BdXRoAD4Ka2VuCiA&s=default)
+
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQSBBdXRoeiBTZXJ2ZXIgLT4gRUhSLUIACQ06IAAgBWVudGljYXRlIGlkZW50aXR5IAAWLFJlcXVlc3QgYWNjZXNzIHRvIEZISVIgcmVzb3VyY2UAgQgFAGkOAIEFCACBFQ46IE9BdXRoAD4Ka2VuCiA&s=default)
+
+### Sequence Diagram 
+
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQSAAFQUgU2VydmVyOiAADgdlbmQgdXNlciBpbml0aWF0ZXNcbnJlcXVlc3QgKG91dHNpZGUgc2NvcGUgb2YgcHJvZmlsZSkAWQZvdmVyAEYWUHJlcGFyZSAAQwc6XG4xLiBDcmVhdGUgYW5kIHNpZ24gYXV0aG9yaXphdGlvbiBKV1RcbjIAEBZlbnRpYwAeCQoAgT0SIC0-AIFgBUIAgVYPUE9TVCBodHRwczovL3t0b2tlbl91cml9AIINEgAqEAA1BmJvZHk6XG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAgWMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QKwBxDACCPg59AIQjBwCDQgkAgjIQVmFsaWRhdGUgSldUcwCDNwVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgACEHZGVuaWVkAIM4BQCDGQ4AgzUIAIUSEFsALA1dCmVsc2UARQgAhDQIZWQAgSEfSXNzdWUgbmV3IE9BdXRoIEEAgS8GVG9rZW46XG57XG4iAIFCBl8AhBkFIjoic2VjcmV0LQCEKAUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgRwzAIUBBSByZXNwb25zZV0KZW5kAIcMIwCHPQZwcmVzZW50cwCCTAgARgZ0b1xuAIV5BSdzIEZISVIgcwCGDwZ0bwCCdQdcbgCCJgogcmVzb3VyY2VzLiAAhi0dAEUFAIgmCEdFAIY9C2ZoaXJfYmFzZQCGRwUvUGF0aWVudC8xMjMAhDwRADgNQXNzdXJlIHRoYXQAgX8HaXMgdmFsaWRcbmFuZAATBml0AINTCgCBYAhcbnRvIHRoZQCBMwkgYmVpbmcAiFcIZWQAhGMGAEYFAIJaBgpSZXR1cm4AggkGAC0JdG8AigUGAIR-BwCBVwsAhGwXewCCJQhUeXBlOiAiAIFkByIsICJiaXJ0aERhdGUiOi4uLgCISwcAhi4ZUmVjb3JkIGFjAIlnBWFzIGEgZGlzY2xvAIINBW9mIFBISQCFWwZpbgCBOwwAgnoRAIYUGQAqDmVuZA&s=default)
+
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQSAAFQUgU2VydmVyOiAADgdlbmQgdXNlciBpbml0aWF0ZXNcbnJlcXVlc3QgKG91dHNpZGUgc2NvcGUgb2YgcHJvZmlsZSkAWQZvdmVyAEYWUHJlcGFyZSAAQwc6XG4xLiBDcmVhdGUgYW5kIHNpZ24gYXV0aG9yaXphdGlvbiBKV1RcbjIAEBZlbnRpYwAeCQoAgT0SIC0-AIFgBUIAgVYPUE9TVCBodHRwczovL3t0b2tlbl91cml9AIINEgAqEAA1BmJvZHk6XG5ncmFudF90eXBlPXVybjppZXRmOnBhcmFtczpvYXV0aDoAHAUtdHlwZTpqd3QtYmVhcmVyJlxuYXNzZXJ0aW9uPXtzaWduZWQAgWMSfSZcbmNsaWVudF8AJQkATxwAJgYtAFEJAGMTAD8QKwBxDACCPg59AIQjBwCDQgkAgjIQVmFsaWRhdGUgSldUcwCDNwVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgACEHZGVuaWVkAIM4BQCDGQ4AgzUIAIUSEFsALA1dCmVsc2UARQgAhDQIZWQAgSEfSXNzdWUgbmV3IE9BdXRoIEEAgS8GVG9rZW46XG57XG4iAIFCBl8AhBkFIjoic2VjcmV0LQCEKAUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgRwzAIUBBSByZXNwb25zZV0KZW5kAIcMIwCHPQZwcmVzZW50cwCCTAgARgZ0b1xuAIV5BSdzIEZISVIgcwCGDwZ0bwCCdQdcbgCCJgogcmVzb3VyY2VzLiAAhi0dAEUFAIgmCEdFAIY9C2ZoaXJfYmFzZQCGRwUvUGF0aWVudC8xMjMAhDwRADgNQXNzdXJlIHRoYXQAgX8HaXMgdmFsaWRcbmFuZAATBml0AINTCgCBYAhcbnRvIHRoZQCBMwkgYmVpbmcAiFcIZWQAhGMGAEYFAIJaBgpSZXR1cm4AggkGAC0JdG8AigUGAIR-BwCBVwsAhGwXewCCJQhUeXBlOiAiAIFkByIsICJiaXJ0aERhdGUiOi4uLgCISwcAhi4ZUmVjb3JkIGFjAIlnBWFzIGEgZGlzY2xvAIINBW9mIFBISQCFWwZpbgCBOwwAgnoRAIYUGQAqDmVuZA&s=default)
+
+* An end-user of the EHR in the requesting organization (EHR-A) initiates a request, the details of which are outside the scope of this specification.
+* EHR-A's authorization server prepares and digitally signs each of two JWTs: one describing the access for which authorization is being requested, and the other authenticating EHR-A's own identity (as pre-registered with EHR-B).
+* EHR-A posts the two JWTs to EHR-B's API for requesting access to FHIR resources.
+* EHR-B's authorization server validates each of the JWTs and mediates the access against organization B's policies.  If access is denied, EHR-B returns a denial response.  
+* If the requested access is allowed, EHR-B's authorization server issues an access token specifying the access authorized (which may be different from that requested).  
+* EHR-B returns the access token to EHR-A and records the action as a disclosure of PHI.  
+* EHR-A presents the access token to EHR-B's FHIR resource server.
+* EHR-B's FHIR server validates the access token and assures that it authorizes access to the resource being requested.  If not, EHR-B returns a denial response.
+* EHR-B returns the authorized resource to EHR-A.  
+
+### Details
+
+#### Authorization JWT
 
 The authorization JWT contains the details a remote EHR's authorization server will need to know in order to provide data access. These MUST include:
 
@@ -106,7 +144,7 @@ jti|required|A nonce string value that uniquely identifies this authentication J
         }]}}]}}
 ```
 
-### Details about Authentication JWT
+#### Authentication JWT
 
 The following claims are required. Note the similarity to claims in the Authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
