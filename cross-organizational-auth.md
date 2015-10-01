@@ -125,7 +125,10 @@ The conformance statement MUST identify the following OAuth 2.0 endpoints:
 
 #### Authorization JWT
 
-The authorization JWT contains the details a remote EHR's authorization server will need to know in order to provide access to a FHIR resource.  The HTTP parameters for transporting the JWTs from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521].  
+The authorization JWT contains the details the EHR-B authorization server will need to know in order to provide access to a FHIR resource.  The HTTP parameters for transporting the authorization JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
+
+* The value of the "grant_type" is "urn:ietf:params:oauth:grant-type:jwt-bearer."
+* The value of the "assertion" parameter MUST contain a single signed authorization JWT.
 
 The authorization JWT MUST be digitally signed by the EHR-A authorization server using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
 
@@ -150,7 +153,7 @@ aud|REQUIRED| EHR-B authorization server's "token URL" (the URL to which this au
 exp|REQUIRED|Expiration time integer after which this authorization JWT MUST be considered invalid; expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future.
 kid | REQUIRED | Key id of the encryption key used to digitally sign this token
 jti|REQUIRED|A nonce string value that uniquely identifies this authorization JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
-iat | OPTIONAL | The UTC time the token was created by EHR-A. 
+iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
 
 
 
@@ -202,7 +205,16 @@ iat | OPTIONAL | The UTC time the token was created by EHR-A.
 
 #### Authentication JWT
 
-The following claims are required. Note the similarity to claims in the Authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
+The authentication JWT contains the details the EHR-B authorization server will need to know in order to authenticate the identity of the EHR-A authorization server.  The HTTP parameters for transporting the authentication JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
+
+* The value of the "client_assertion_type" is "urn:ietf:params:oauth:client-assertion-type:jwt-bearer."
+* The value of the "client-assertion" parameter MUST contain a single signed authentication JWT.
+
+The authentication JWT MUST be digitally signed by the EHR-A authorization server using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
+
+The EHR-B authorization server MUST reject authentication JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+
+The authentication JWT contains the following claims. Note the similarity to claims in the authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
 
 |Claim | Priority |Description |
@@ -211,4 +223,6 @@ iss |REQUIRED | Requesting EHR's issuer URI
 sub |REQUIRED | The OAuth `client_id` by which EHR B knows EHR A. This is likely the same as `iss`
 aud|REQUIRED |EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
 exp|REQUIRED|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
-jti|REQUIRED|A nonce string value that uniquely identifies this authentication JWT
+jti|REQUIRED|A nonce string value that uniquely identifies this authentication JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
+kid | REQUIRED | Key id of the encryption key used to digitally sign this token 
+iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
