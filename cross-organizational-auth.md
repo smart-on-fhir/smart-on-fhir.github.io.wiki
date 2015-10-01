@@ -39,7 +39,9 @@ The Argonaut EHR-to-EHR use case states as a pre-condition that the requesting E
 
 The two organizations that operate the EHRs involved in the exchange dictate the rules under which FHIR resources may be requested and accessed.  Each EHR’s authorization server controls security-critical operations, including client registration, authentication, JWT validation, authorized scopes, and the structure and format of access requests.  The implementation and management of the authorization server is critical to the protection of FHIR resources, and to adherence with any agreements in place between the two organizations sharing data.   The use of Transport Layer Security (TLS) to secure links between the two organizations protects against interception of sensitive information, and digital signatures protect against forgery of JWTs.  Each organization will need to implement protections against denial-of-service attacks against the exposed interface.     
 
-To protect against token forgery and interception, the FHIR resource server must  validate the access token, and assure that the resource requested is within the bounds of the access authorized.  
+To protect against token forgery and interception, the FHIR resource server must validate the access token, and assure that the resource requested is within the bounds of the access authorized.  
+
+The strength of the security mechanisms incorporated in this profile is highly dependent upon encryption keys, as they are used to establish the TLS channel between entities and to digitally sign the JWTs.  Effective key management policies and procedures are essential for both organizations.  See [NIST Special Publication 800-57](http://csrc.nist.gov/publications/nistpubs/800-57/sp800-57_part1_rev3_general.pdf), *Recommendation for Key Management:  Part I* for guidance in this area.   
 
 ## Specification
 
@@ -99,7 +101,7 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 #### Requester Registration
 
-In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  It is RECOMMENDED that EHR-A register dynamically as described in [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
+In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  If EHR-B chooses to implement dynamic registration, it is RECOMMENDED that the implementation be in accordance with [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
 
 The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
