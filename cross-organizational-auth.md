@@ -54,6 +54,7 @@ The strength of the security mechanisms incorporated in this profile is highly d
 * [RFC5246](https://tools.ietf.org/html/rfc5246), The Transport Layer Security Protocol, V1.2
 * [RFC6749](https://tools.ietf.org/html/rfc6749), The OAuth 2.0 Authorization Framework
 * [RFC6750](http://tools.ietf.org/html/rfc6750), The OAuth 2.0 Authorization Framework: Bearer Token Usage
+* [RFC6819](https://tools.ietf.org/html/rfc6819), OAuth 2.0 Threat Model and Security Considerations
 * [RFC7517](http://www.rfc-editor.org/rfc/rfc7517.txt), JSON Web Key
 * [RFC7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
 Authorization Grants
@@ -106,9 +107,11 @@ In advance of the exchange profiled in this specification, the EHR-A authorizati
 
 The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
-#### Authorization Server
+#### Servers  
 
-The EHR-B authorization server MUST publish a conformance statement as defined in the [FHIR resource conformance specification]( https://www.hl7.org/fhir/conformance.html).   The conformance statement describes the features implemented in the server, and the rules with which an application needs to conform. 
+OAuth 2.0 authorization and resource servers MUST conform to applicable recommendations found in the Security Considerations sections of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6819](https://tools.ietf.org/html/rfc6819).  EHR-B servers MUST protect all communications to and from their OAuth endpoints using TLS as specified in [RFC5246](https://tools.ietf.org/html/rfc5246).  Minimally, the EHR-B server MUST authenticate itself to the requester (EHR-A).  Depending upon the policy enforced by EHR-B, authentication of the EHR-A TLS endpoint is OPTIONAL.   
+
+Authorization servers MUST publish a conformance statement as defined in the [FHIR resource conformance specification]( https://www.hl7.org/fhir/conformance.html).   The conformance statement describes the features implemented in the server, and the rules with which an application needs to conform. 
 
 The conformance statement MUST identify the following OAuth 2.0 endpoints:
 * `issuer`: The fully qualified issuer URI of the server
@@ -123,7 +126,7 @@ The authorization JWT contains the details a remote EHR's authorization server w
  * Patient record being requested (`requested_record`, a FHIR Patient resource)
  * Data required (`requested_scopes`, e.g. "patient/*.read")
  * Requesting user (`requesting_practitioner`, a FHIR Practitioner resource)
- * Level of assurance of the requesting user's identity (`acr`, e.g. NIST level 0-4)
+ * Level of assurance of the requesting user's identity (`acr`, e.g. NIST level 0-4, as defined in [NIST SP 800-63-2](http://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63-2.pdf))
  * Reason for request (`reason_for_request`, treatment? payment? research? ...)
 
 It also contains claims necessary to help ensure the security of the exchange (expiration time, issuer, subject, a token identifier -- see https://tools.ietf.org/html/rfc7523 for details):
