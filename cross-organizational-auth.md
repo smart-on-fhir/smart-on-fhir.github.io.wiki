@@ -48,6 +48,7 @@ The strength of the security mechanisms incorporated in this profile is highly d
 ### Underlying Standards
 
 * [HL7 FHIR RESTful API](http://www.hl7.org/fhir/http.html)
+* [FHIR resource conformance specification](https://www.hl7.org/fhir/conformance.html)
 * [RFC2616](https://www.ietf.org/rfc/rfc2616.txt), IETF Hypertext Transfer Protocol – HTTP/1.1
 * [RFC3986](https://www.ietf.org/rfc/rfc3986.txt), IETF Uniform Resource Identifier (URI): Generic Syntax
 * [RFC5246](https://tools.ietf.org/html/rfc5246), The Transport Layer Security Protocol, V1.2
@@ -104,6 +105,16 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  If EHR-B chooses to implement dynamic registration, it is RECOMMENDED that the implementation be in accordance with [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
 
 The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
+
+#### Authorization Server
+
+The EHR-B authorization server MUST publish a conformance statement as defined in the [FHIR resource conformance specification]( https://www.hl7.org/fhir/conformance.html).   The conformance statement describes the features implemented in the server, and the rules with which an application needs to conform. 
+
+The conformance statement MUST identify the following OAuth 2.0 endpoints:
+* `issuer`: The fully qualified issuer URI of the server
+* `authorization_endpoint`: The fully qualified URI of the server’s authorization endpoint 
+* `token_endpoint`: The fully qualified URI of the server’s token endpoint 
+* `jwks_uri`: The fully qualified URI of the server’s public key in JSON Web Key Set (JWKS) format
 
 #### Authorization JWT
 
