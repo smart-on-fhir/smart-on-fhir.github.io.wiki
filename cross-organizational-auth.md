@@ -6,21 +6,23 @@ This document is a working draft of a OAuth 2.0 profile to support the [EHR-to-E
 ## Summary
 This profile of OAuth 2.0 specifies the application programming interface (API) for the organization-to-organization exchange described in the Argonaut Project's use case 5.   This profile enables an electronic health record (EHR) system in one organization to access FHIR resources managed by an EHR system in another organization, on a user's behalf.   
 
-The profile implements the authorization code method of granting authorization, as specified in the OAuth 2.0 Authorization Framework [RFC 6749](https://tools.ietf.org/html/rfc6749) and uses JSON Web Tokens [RFC 7523]( https://tools.ietf.org/html/rfc7523) 
-for two purposes:
+*The OAuth 2.0 Authorization Framework*, [RFC 6749](https://tools.ietf.org/html/rfc6749), defines several methods of requesting authorization to access protected resources, all resulting in the issuance of an access token, which is then presented to retrieve the authorized resource.   *Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants*, [RFC7521](https://tools.ietf.org/html/rfc7521), is an abstract extension to OAuth 2.0 that provides a general framework for the use of assertions (i.e., security tokens) as client credentials and/or authorization grants.  *JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants*, [RFC7523](https://tools.ietf.org/html/rfc7523)) profiles the OAuth Assertion Framework (RFC7521) to define an extension grant type that uses a JWT Bearer Token to request an OAuth 2.0 access token as well as for use as client credentials. 
 
-1. Client Authentication
-2. Authorization Grants
+This *Cross-Organization Data Access Profile* implements OAuth 2.0 as described in these specifications to enable a requesting organization to obtain an access code using JSON Web Tokens to:    
 
-The trust relationship between the EHR authorization servers of the two exchanging organizations allows each to enforce local institutional policy within its own EHR context, while enabling access to FHIR resources in accordance with policy agreed upon between the two organizations.  Essentially, access mediation occurs at two points:  
+1. Authenticate the requesting EHR (EHR-A)
+2. Request an OAuth 2.0 access token from the EHR holding the desired FHIR resource (EHR-B) 
 
-1. When the requesting EHR's (EHR-A) authorization server decides whether to grant the end user’s request for a cross-entity query of FHIR resources held by the second organization (EHR-B), and 
+As described in [RFC7523](https://tools.ietf.org/html/rfc7523), an authorization JWT Bearer Token is used to request
+an access token "when a client wishes to utilize an existing trust relationship, expressed through the semantics of the JWT, without a direct user-approval step at the authorization server."  In the Argonaut use case, the trust relationship between the EHR authorization servers of the two exchanging organizations allows each to enforce local institutional policy within its own EHR context, while enabling access to FHIR resources in accordance with policy agreed upon between the two organizations.  Essentially, access mediation occurs at two points:  
+
+1. When the EHR-A authorization server decides whether to grant an end user’s request for a cross-entity query of FHIR resources held by the EHR-B, and 
 
 2. When the EHR-B authorization server decides whether to grant EHR-A access to the requested FHIR resources. 
 
 Similarly, the EHR-to-EHR exchange involves two “client” entities – the “client” through which the end-user submits the request, and the EHR-A authorization server, which acts as a “client” in the exchange with EHR-B.  The workflow through which the end-user requests a resource, and the process through which such request is mediated within an organization, are outside the scope of this specification.   **This specification focuses on the application programming interface through which an organization desiring a FHIR resource held by another organization requests and is granted (or denied) access.**
 
-The authorization JWT conveys the identity of the authenticated end user, and contains details about the FHIR resource to which EHR A is requesting access.  The authentication JWT is used to authenticate the identity of the EHR-A authorization server (as “client” to EHR-B).  In advance of this exchange, EHR A will have registered its own identity and end-point URI with EHR B.  The digitally signed authentication JWT confirms that the sender is the registered “client.”  
+The authorization JWT conveys the identity of the authenticated end user, and contains details about the FHIR resource to which EHR-A is requesting access.  The authentication JWT is used to authenticate the identity of the EHR-A authorization server (as “client” to EHR-B).  In advance of this exchange, EHR A will have registered its own identity and end-point URI with EHR B.  The digitally signed authentication JWT confirms that the sender is the registered “client.”  
 
 While a single authorization JWT could be used for both purposes, this specification calls for the use of separate authentication and authorization JWTs to allow for potential future use cases wherein a third party might generate an authorization JWT that is presented by an EHR that is trusted by the data holder.  Treating authentication and authorization as two separate claims enables support for such use cases under one consistent set of processing rules. 
 
@@ -60,6 +62,7 @@ The strength of the security mechanisms incorporated in this profile is highly d
 Authorization Grants
 * [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
 * [RFC7591)(https://www.rfc-editor.org/rfc/rfc7591.txt), OAuth 2.0 Dynamic Client Registration Protocol
+* [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14)
 
 ### Terminology
 
@@ -122,7 +125,13 @@ The conformance statement MUST identify the following OAuth 2.0 endpoints:
 
 #### Authorization JWT
 
-The authorization JWT contains the details a remote EHR's authorization server will need to know in order to provide data access. These MUST include:
+The authorization JWT contains the details a remote EHR's authorization server will need to know in order to provide access to a FHIR resource.  The HTTP parameters for transporting the JWTs from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521].  
+
+The authorization JWT MUST be digitally signed by the EHR-A authorization server using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
+
+The EHR-B authorization server MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+
+The authorization JWT MUST contain:
 
  * Patient record being requested (`requested_record`, a FHIR Patient resource)
  * Data required (`requested_scopes`, e.g. "patient/*.read")
@@ -130,16 +139,20 @@ The authorization JWT contains the details a remote EHR's authorization server w
  * Level of assurance of the requesting user's identity (`acr`, e.g. NIST level 0-4, as defined in [NIST SP 800-63-2](http://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63-2.pdf))
  * Reason for request (`reason_for_request`, treatment? payment? research? ...)
 
-It also contains claims necessary to help ensure the security of the exchange (expiration time, issuer, subject, a token identifier -- see https://tools.ietf.org/html/rfc7523 for details):
+The authorization JWT also contains claims necessary to help ensure the security of the exchange (expiration time, issuer, subject, a token identifier; see [RFC7523](https://tools.ietf.org/html/rfc7523) for details):
 
 
-|claim |required? |description |
+|Claim |Priority |Description |
 |------|----------|------------|
-iss |required | Requesting EHR's issuer URI.
-sub |required | EHR A's id for the user on whose behalf this request is being made. Matches `requesting_practitioner.id`
-aud|required| EHR B authorization server's "token URL" (the URL to which this authentication JWT will be posted)
-exp|required|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
-jti|required|A nonce string value that uniquely identifies this authentication JWT
+iss |REQUIRED | Requesting EHR's issuer URI.
+sub |REQUIRED | EHR-A's id for the user on whose behalf this request is being made. Matches `requesting_practitioner.id`
+aud|REQUIRED| EHR-B authorization server's "token URL" (the URL to which this authorization JWT will be posted)
+exp|REQUIRED|Expiration time integer after which this authorization JWT must be considered invalid; expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future.
+kid | REQUIRED | Key id of the encryption key used to digitally sign this token
+jti|REQUIRED|A nonce string value that uniquely identifies this authorization JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
+iat | OPTIONAL | The UTC time the token was created by EHR-A. 
+
+
 
 ##### Example
 
@@ -150,6 +163,7 @@ jti|required|A nonce string value that uniquely identifies this authentication J
   "aud": "https://ehr-b.com/authorize",
   "acr": "http://nist.gov/id-proofing/level/3",
   "jit": "some-nonce-abc",
+  "iat": 1418698788,
   "exp": 1422568860,
   "requested_record": {
     "resourceType": "Patient",
@@ -191,10 +205,10 @@ jti|required|A nonce string value that uniquely identifies this authentication J
 The following claims are required. Note the similarity to claims in the Authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
 
-|claim |required? |description |
+|Claim | Priority |Description |
 |------|----------|------------|
-iss |required | Requesting EHR's issuer URI
-sub |required | The OAuth `client_id` by which EHR B knows EHR A. This is likely the same as `iss`
-aud|required|EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
-exp|required|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
-jti|required|A nonce string value that uniquely identifies this authentication JWT
+iss |REQUIRED | Requesting EHR's issuer URI
+sub |REQUIRED | The OAuth `client_id` by which EHR B knows EHR A. This is likely the same as `iss`
+aud|REQUIRED |EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
+exp|REQUIRED|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
+jti|REQUIRED|A nonce string value that uniquely identifies this authentication JWT
