@@ -147,7 +147,7 @@ The authorization JWT also contains claims necessary to help ensure the security
 iss |REQUIRED | Requesting EHR's issuer URI.
 sub |REQUIRED | EHR-A's id for the user on whose behalf this request is being made. Matches `requesting_practitioner.id`
 aud|REQUIRED| EHR-B authorization server's "token URL" (the URL to which this authorization JWT will be posted)
-exp|REQUIRED|Expiration time integer after which this authorization JWT must be considered invalid; expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future.
+exp|REQUIRED|Expiration time integer after which this authorization JWT MUST be considered invalid; expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future.
 kid | REQUIRED | Key id of the encryption key used to digitally sign this token
 jti|REQUIRED|A nonce string value that uniquely identifies this authorization JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
 iat | OPTIONAL | The UTC time the token was created by EHR-A. 
