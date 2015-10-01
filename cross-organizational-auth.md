@@ -59,6 +59,7 @@ The strength of the security mechanisms incorporated in this profile is highly d
 * [RFC7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
 Authorization Grants
 * [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
+* [RFC7591)(https://www.rfc-editor.org/rfc/rfc7591.txt), OAuth 2.0 Dynamic Client Registration Protocol
 
 ### Terminology
 
