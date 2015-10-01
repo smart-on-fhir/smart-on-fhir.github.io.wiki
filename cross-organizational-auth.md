@@ -51,7 +51,7 @@ To protect against token forgery and interception, the FHIR resource server must
 * [RFC5246](https://tools.ietf.org/html/rfc5246), The Transport Layer Security Protocol, V1.2
 * [RFC6749](https://tools.ietf.org/html/rfc6749), The OAuth 2.0 Authorization Framework
 * [RFC6750](http://tools.ietf.org/html/rfc6750), The OAuth 2.0 Authorization Framework: Bearer Token Usage
-* [RFC7517](http://www.ietf.org/mail-archive/web/ietf-announce/current/msg14146.html), JSON Web Key
+* [RFC7517](http://www.rfc-editor.org/rfc/rfc7517.txt), JSON Web Key
 * [RFC7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
 Authorization Grants
 * [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
@@ -101,8 +101,8 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server. 
 
-The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key in by either sending the public key directly in the jwks field or by registering a jwks_uri that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that clients use a jwks_uri if possible as this allows for key rotation more easily.
-The jwks field or the content available from the jwks_uri of a client MUST contain a public key in JWK Set format.
+The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key in by either sending the public key directly in the jwks field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that clients use a `jwks_uri` if possible as this allows for key rotation more easily.
+The jwks field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
 #### Authorization JWT
 
