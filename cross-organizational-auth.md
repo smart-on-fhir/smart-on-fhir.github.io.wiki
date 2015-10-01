@@ -75,9 +75,9 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 ### Actors and Transactions
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQSBBdXRoeiBTZXJ2ZXIgLT4gRUhSLUIACQ06IAAgBWVudGljYXRlIGlkZW50aXR5IAAWLFJlcXVlc3QgYWNjZXNzIHRvIEZISVIgcmVzb3VyY2UAgQgFAGkOAIEFCACBFQ46IE9BdXRoAD4Ka2VuCiA&s=default)
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQVxuQXV0aHogU2VydmVyIC0-IEVIUi1CAAkOOiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eV0gABgue1JlcXVlc3QgYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdAIEQBQBvDwCBDQgAgR0POiBbR3JhbnQgT0F1dGgASAprZW4AQQYAgUIaAG8FAD0JUHJlc2VuAIEJCwA5CQAdDgBuGlJldHVybgCBOxAKIA&s=default)
 
-[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQSBBdXRoeiBTZXJ2ZXIgLT4gRUhSLUIACQ06IAAgBWVudGljYXRlIGlkZW50aXR5IAAWLFJlcXVlc3QgYWNjZXNzIHRvIEZISVIgcmVzb3VyY2UAgQgFAGkOAIEFCACBFQ46IE9BdXRoAD4Ka2VuCiA&s=default)
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQVxuQXV0aHogU2VydmVyIC0-IEVIUi1CAAkOOiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eV0gABgue1JlcXVlc3QgYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdAIEQBQBvDwCBDQgAgR0POiBbR3JhbnQgT0F1dGgASAprZW4AQQYAgUIaAG8FAD0JUHJlc2VuAIEJCwA5CQAdDgBuGlJldHVybgCBOxAKIA&s=default)
 
 ### Sequence Diagram 
 
@@ -99,10 +99,9 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 #### Requester Registration
 
-In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server. 
+In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  It is RECOMMENDED that EHR-A register dynamically as described in [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
 
-The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key in by either sending the public key directly in the jwks field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that clients use a `jwks_uri` if possible as this allows for key rotation more easily.
-The jwks field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
+The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
 #### Authorization JWT
 
