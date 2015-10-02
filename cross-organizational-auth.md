@@ -13,7 +13,7 @@ This *Cross-Organization Data Access Profile* implements OAuth 2.0 as described 
 1. Authenticate the requesting EHR (EHR-A)
 2. Request an OAuth 2.0 access token from the EHR holding the desired FHIR resource (EHR-B) 
 
-As described in [RFC7523](https://tools.ietf.org/html/rfc7523), an authorization JWT Bearer Token is used to request
+As described in [RFC7523](https://tools.ietf.org/html/rfc7523), an authorization JSON Web Token (JWT) bearer token is used to request
 an access token "when a client wishes to utilize an existing trust relationship, expressed through the semantics of the JWT, without a direct user-approval step at the authorization server."  In the Argonaut use case, the trust relationship between the EHR authorization servers of the two exchanging organizations allows each to enforce local institutional policy within its own EHR context, while enabling access to FHIR resources in accordance with policy agreed upon between the two organizations.  Essentially, access mediation occurs at two points:  
 
 1. When the EHR-A authorization server decides whether to grant an end user’s request for a cross-entity query of FHIR resources held by the EHR-B, and 
@@ -57,11 +57,12 @@ The strength of the security mechanisms incorporated in this profile is highly d
 * [RFC6749](https://tools.ietf.org/html/rfc6749), The OAuth 2.0 Authorization Framework
 * [RFC6750](http://tools.ietf.org/html/rfc6750), The OAuth 2.0 Authorization Framework: Bearer Token Usage
 * [RFC6819](https://tools.ietf.org/html/rfc6819), OAuth 2.0 Threat Model and Security Considerations
+* [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature
 * [RFC7517](http://www.rfc-editor.org/rfc/rfc7517.txt), JSON Web Key
 * [RFC7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
 Authorization Grants
 * [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
-* [RFC7591)(https://www.rfc-editor.org/rfc/rfc7591.txt), OAuth 2.0 Dynamic Client Registration Protocol
+* [RFC7591](https://www.rfc-editor.org/rfc/rfc7591.txt), OAuth 2.0 Dynamic Client Registration Protocol
 * [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14)
 
 ### Terminology
@@ -130,9 +131,9 @@ The authorization JWT contains the details the EHR-B authorization server will n
 * The value of the "grant_type" is "urn:ietf:params:oauth:grant-type:jwt-bearer."
 * The value of the "assertion" parameter MUST contain a single signed authorization JWT.
 
-The authorization JWT MUST be digitally signed by the EHR-A authorization server using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
+The authorization JWT MUST be digitally signed by the EHR-A authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
 
-The EHR-B authorization server MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
 The authorization JWT MUST contain:
 
@@ -207,22 +208,59 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 The authentication JWT contains the details the EHR-B authorization server will need to know in order to authenticate the identity of the EHR-A authorization server.  The HTTP parameters for transporting the authentication JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
 
-* The value of the "client_assertion_type" is "urn:ietf:params:oauth:client-assertion-type:jwt-bearer."
-* The value of the "client-assertion" parameter MUST contain a single signed authentication JWT.
+* The value of the `client_assertion_type` is `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`
+* The value of the `client-assertion` parameter MUST contain a single signed authentication JWT
 
-The authentication JWT MUST be digitally signed by the EHR-A authorization server using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
+The authorization JWT MUST be digitally signed by the EHR-A authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
 
-The EHR-B authorization server MUST reject authentication JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
 The authentication JWT contains the following claims. Note the similarity to claims in the authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
 
 |Claim | Priority |Description |
 |------|----------|------------|
-iss |REQUIRED | Requesting EHR's issuer URI
-sub |REQUIRED | The OAuth `client_id` by which EHR B knows EHR A. This is likely the same as `iss`
-aud|REQUIRED |EHR B authorization server's "token URL" (the same URL to which this authentication JWT will be posted)
+iss |REQUIRED | Requesting EHR's issuer URI; i.e., the EHR-A authorization server's URL 
+sub |REQUIRED | The OAuth `client_id` by which EHR-B knows the EHR-A authorization server 
+aud|REQUIRED |EHR-B authorization server's `token_URL` (the same URL to which this authentication JWT will be posted)
 exp|REQUIRED|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
 jti|REQUIRED|A nonce string value that uniquely identifies this authentication JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
-kid | REQUIRED | Key id of the encryption key used to digitally sign this token 
+kid | REQUIRED | `Key_id` of the keypair used to digitally sign this token 
 iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
+
+#### Access Token
+
+The EHR-B authorization server MUST return either an access token or a message indicating that the authorization request has been denied.  
+
+The access token MUST be a JWT bearer token containing the following claims:
+
+|Claim | Priority |Description |
+|------|----------|------------|
+iss | REQUIRED | The issuer URL of the server that issued the token; i.e., the EHR-B authorization server's URL
+azp | REQUIRED | The `client_id` of the client to whom this token was issued; i.e., the EHR-A authorization server
+sub | REQUIRED | EHR-A's id for the user on whose behalf this request was made. Matches `requesting_practitioner.id`
+kid | REQUIRED | The `key_ID` of the keypair used to sign this token
+exp | REQUIRED | The expiration time (integer number of seconds since from 1970-01-01T00:00:00Z UTC), after which the token MUST be considered invalid.  
+jti | REQUIRED | A unique JWT Token ID value with at least 128 bits of entropy. This value MUST NOT be re-used in another token. Clients MUST check for reuse of `jti` values and reject all tokens issued with duplicate `jti` values.
+aud | OPTIONAL | An array of identifier(s) of FHIR resources for which the token is valid; may contain multiple values.  Included at the discretion of the EHR-B authorization server
+
+The following sample claim set illustrates the use of the required claims for an access token as defined in this profile; additional claims MAY be included in the claim set:
+
+```
+{
+   "exp": 1418702388,
+   "azp": "55f9f559-2496-49d4-b6c3-351a586b7484",
+   "iss": "https:\\/\\/authzserver.EHR-B.org\\/",
+   "jti": "2402f87c-b6ce-45c4-95b0-7a3f2904997f",
+   "iat": 1418698788,
+   “kid”: “rsa1”
+}
+```
+
+The access token MUST be digitally signed by the EHR-B authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature.  The EHR-A authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
+
+Upon receipt, the EHR-A authorization server MUST validate the digital signature and MUST reject access tokens with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+
+Refresh tokens are not supported in this profile.  
+
+The EHR-B authorization server MAY encrypt the access token using the EHR-A authorization server's public key. 
