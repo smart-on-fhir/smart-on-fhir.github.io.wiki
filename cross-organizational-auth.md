@@ -37,9 +37,13 @@ The Argonaut EHR-to-EHR use case states as a pre-condition that the requesting E
 
 2. EHR-A passes the match string as a claim in the authorization JWT (rather than including a `Patient` resource directly.
 
-## Security Considerations
+## Security and Privacy Considerations
 
-The two organizations that operate the EHRs involved in the exchange dictate the rules under which FHIR resources may be requested and accessed.  Each EHR’s authorization server controls security-critical operations, including client registration, authentication, JWT validation, authorized scopes, and the structure and format of access requests.  The implementation and management of the authorization server is critical to the protection of FHIR resources, and to adherence with any agreements in place between the two organizations sharing data.   The use of Transport Layer Security (TLS) to secure links between the two organizations protects against interception of sensitive information, and digital signatures protect against forgery of JWTs.  Each organization will need to implement protections against denial-of-service attacks against the exposed interface.     
+The two organizations that operate the EHRs involved in the exchange dictate the rules under which FHIR resources may be requested and accessed.  Each EHR’s authorization server controls security-critical operations, including client registration, authentication, JWT validation, authorized scopes, and the structure and format of access requests.  The implementation and management of the authorization server is critical to the protection of FHIR resources, and to adherence with any agreements in place between the two organizations sharing data.   
+
+The JWT assertions passed between the two organizations could contain protected health information or other privacy-sensitive information.  Preventing unauthorized disclosure of such information requires security protection during transmission and storage, and a conscious effort to minimize the amount of information exchanged.  Both organizations (end-users and technology) involved in the exchange should assure that the minimum amount of information necessary is requested and authorized.  
+
+The use of Transport Layer Security (TLS) to secure links between the two organizations protects against unauthorized disclosure of sensitive information in transit, and digital signatures protect against forgery of JWTs.  Each organization will need to implement protections against denial-of-service attacks against exposed interfaces.     
 
 To protect against token forgery and interception, the FHIR resource server must validate the access token, and assure that the resource requested is within the bounds of the access authorized.  
 
@@ -90,9 +94,9 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 ### Sequence Diagram 
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABYFIFNlcnZlcjogIChPdXRzaWRlIHRoZSBzY29wZSBvZiB0aGlzIHByb2ZpbGUpXG5BbgA4BiBlbmQgdXNlciBoYXMgcmVxdWVzdGVkIGFjY2Vzc1xudG8gYSBGSElSIHJlc291cmNlIGhlbGQgYnkAeQVCLCBhbmRcbgBGBgB9DABLBWFncmVlZCB0byBhY3Qgb24gdGhlXG5lbmQtdXNlcidzIGJlaGFsZiBpbgBzCGluZwCBMwUAZQkAgWwGb3ZlcgCBWBdQcmVwYXJlAIE0CDpcbjEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVFxuMgAQFmVudGljAB4JCgCCUBMgLT4AgXYGAIJqEFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDESQANwVib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFmEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgkEOfQCFOgcAg0YJAIIzEVZhbGlkYXRlIEpXVHMAgzsFbWVkaWF0ZVxuAIUNBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFNAcgZGVuaWVkAIM8BQCDGw8AgzkIAIYqEVsALg1dCmVsc2UARwgAhDoIZWQAgSMgSXNzdWUgbmV3IE9BdXRoIEEAgTIGVG9rZW46XG57XG4iAIZYBl8AhB4FIjoic2VjcmV0LQCELQUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgR01AIUIBSByZXNwb25zZV0KZW5kAIgoJACIHQZwcmVzZW50cwCCUggARwZ0bwCHcQZCJ3MAiBsGcwCHcgYAh2gFAIg3BgCCKgoAiDUJcy4gAIY1HwCIaAUAiUUIR0UAhkcLZmhpcl9iYXNlAIZRBS9QYXRpZW50LzEyMwCERBIAOQ1Bc3N1cmUgdGhhdACCAwdpcyB2YWxpZFxuYW5kABMGaXQAg1oKAIFjCACJewUAiQINYmVpbmcAih4KAIRsBgBGBQCCXgYKUmV0dXJuAIokD3RvAIsmBgCFBggAgVkLAIR0GHsAimgIVHlwZTogIgCBZwciLCAiYmlydGhEYXRlIjouLi4AiFgHAIFkGVJlY29yZCBhYwCJdgVhcyBhIGRpc2NsbwCCDwVvZiBQSEkAhWQGaW4AgT0MAIJ9EgCGHhoALQ0gZXJyb3IAhF8F&s=default)
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABYFIFNlcnZlcjogIChPdXRzaWRlIHRoZSBzY29wZSBvZiB0aGlzIHByb2ZpbGUpXG5BbgA4BiBlbmQgdXNlciBoYXMgcmVxdWVzdGVkIGFjY2Vzc1xudG8gYSBGSElSIHJlc291cmNlIGhlbGQgYnkAeQVCLCBhbmRcbgBGBgB9DABLBWFncmVlZCB0byBhY3Qgb24gdGhlXG5lbmQtdXNlcidzIGJlaGFsZiBpbgBzCGluZwCBMwUAZQkAgWwGb3ZlcgCBWBdQcmVwYXJlAIE0CDpcbjEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVFxuMgAQFmVudGljAB4JCgCCUBMgLT4AgXYGAIJqEFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDESQANwVib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFmEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgkEOfQCFOgcAg0YJAIIzEVZhbGlkYXRlIEpXVHMAgzsFbWVkaWF0ZVxuAIUNBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFNAcgZGVuaWVkAIM8BQCDGw8AgzkIAIYqEVsALg1dCmVsc2UARwgAhDoIZWQAgSMgSXNzdWUgbmV3IE9BdXRoIEEAgTIGVG9rZW46XG57XG4iAIZYBl8AhB4FIjoic2VjcmV0LQCELQUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgR01AIUIBSByZXNwb25zZV0KZW5kAIgoJACIHQZwcmVzZW50cwCCUggARwZ0bwCHcQZCJ3MAiBsGcwCHcgYAh2gFAIg3BgCCKgoAiDUJcy4gAIY1HwCIaAUAiUUIR0UAhkcLZmhpcl9iYXNlAIZRBS9QYXRpZW50LzEyMwCERBIAOQ1Bc3N1cmUgdGhhdACCAwdpcyB2YWxpZFxuYW5kABMGaXQAg1oKAIFjCACJewUAiQINYmVpbmcAih4KAIRsBgBGBQCCXgYKUmV0dXJuAIokD3RvAIsmBgCFBggAgVkLAIR0GHsAimgIVHlwZTogIgCBZwciLCAiYmlydGhEYXRlIjouLi4AiFgHAIFkGVJlY29yZCBhYwCJdgVhcyBhIGRpc2NsbwCCDwVvZiBQSEkAhWQGaW4AgT0MAIJ9EgCGHhoAhFcIamUAYQUAhFsF&s=default)
 
-[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABYFIFNlcnZlcjogIChPdXRzaWRlIHRoZSBzY29wZSBvZiB0aGlzIHByb2ZpbGUpXG5BbgA4BiBlbmQgdXNlciBoYXMgcmVxdWVzdGVkIGFjY2Vzc1xudG8gYSBGSElSIHJlc291cmNlIGhlbGQgYnkAeQVCLCBhbmRcbgBGBgB9DABLBWFncmVlZCB0byBhY3Qgb24gdGhlXG5lbmQtdXNlcidzIGJlaGFsZiBpbgBzCGluZwCBMwUAZQkAgWwGb3ZlcgCBWBdQcmVwYXJlAIE0CDpcbjEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVFxuMgAQFmVudGljAB4JCgCCUBMgLT4AgXYGAIJqEFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDESQANwVib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFmEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgkEOfQCFOgcAg0YJAIIzEVZhbGlkYXRlIEpXVHMAgzsFbWVkaWF0ZVxuAIUNBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFNAcgZGVuaWVkAIM8BQCDGw8AgzkIAIYqEVsALg1dCmVsc2UARwgAhDoIZWQAgSMgSXNzdWUgbmV3IE9BdXRoIEEAgTIGVG9rZW46XG57XG4iAIZYBl8AhB4FIjoic2VjcmV0LQCELQUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgR01AIUIBSByZXNwb25zZV0KZW5kAIgoJACIHQZwcmVzZW50cwCCUggARwZ0bwCHcQZCJ3MAiBsGcwCHcgYAh2gFAIg3BgCCKgoAiDUJcy4gAIY1HwCIaAUAiUUIR0UAhkcLZmhpcl9iYXNlAIZRBS9QYXRpZW50LzEyMwCERBIAOQ1Bc3N1cmUgdGhhdACCAwdpcyB2YWxpZFxuYW5kABMGaXQAg1oKAIFjCACJewUAiQINYmVpbmcAih4KAIRsBgBGBQCCXgYKUmV0dXJuAIokD3RvAIsmBgCFBggAgVkLAIR0GHsAimgIVHlwZTogIgCBZwciLCAiYmlydGhEYXRlIjouLi4AiFgHAIFkGVJlY29yZCBhYwCJdgVhcyBhIGRpc2NsbwCCDwVvZiBQSEkAhWQGaW4AgT0MAIJ9EgCGHhoALQ0gZXJyb3IAhF8F&s=default)
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABYFIFNlcnZlcjogIChPdXRzaWRlIHRoZSBzY29wZSBvZiB0aGlzIHByb2ZpbGUpXG5BbgA4BiBlbmQgdXNlciBoYXMgcmVxdWVzdGVkIGFjY2Vzc1xudG8gYSBGSElSIHJlc291cmNlIGhlbGQgYnkAeQVCLCBhbmRcbgBGBgB9DABLBWFncmVlZCB0byBhY3Qgb24gdGhlXG5lbmQtdXNlcidzIGJlaGFsZiBpbgBzCGluZwCBMwUAZQkAgWwGb3ZlcgCBWBdQcmVwYXJlAIE0CDpcbjEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVFxuMgAQFmVudGljAB4JCgCCUBMgLT4AgXYGAIJqEFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDESQANwVib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFmEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgkEOfQCFOgcAg0YJAIIzEVZhbGlkYXRlIEpXVHMAgzsFbWVkaWF0ZVxuAIUNBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFNAcgZGVuaWVkAIM8BQCDGw8AgzkIAIYqEVsALg1dCmVsc2UARwgAhDoIZWQAgSMgSXNzdWUgbmV3IE9BdXRoIEEAgTIGVG9rZW46XG57XG4iAIZYBl8AhB4FIjoic2VjcmV0LQCELQUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgR01AIUIBSByZXNwb25zZV0KZW5kAIgoJACIHQZwcmVzZW50cwCCUggARwZ0bwCHcQZCJ3MAiBsGcwCHcgYAh2gFAIg3BgCCKgoAiDUJcy4gAIY1HwCIaAUAiUUIR0UAhkcLZmhpcl9iYXNlAIZRBS9QYXRpZW50LzEyMwCERBIAOQ1Bc3N1cmUgdGhhdACCAwdpcyB2YWxpZFxuYW5kABMGaXQAg1oKAIFjCACJewUAiQINYmVpbmcAih4KAIRsBgBGBQCCXgYKUmV0dXJuAIokD3RvAIsmBgCFBggAgVkLAIR0GHsAimgIVHlwZTogIgCBZwciLCAiYmlydGhEYXRlIjouLi4AiFgHAIFkGVJlY29yZCBhYwCJdgVhcyBhIGRpc2NsbwCCDwVvZiBQSEkAhWQGaW4AgT0MAIJ9EgCGHhoAhFcIamUAYQUAhFsF&s=default)
 
 * An end-user of the EHR in the requesting organization (EHR-A) initiates a request, the details of which are outside the scope of this specification.
 * EHR-A's authorization server prepares and digitally signs each of two JWTs: one describing the access for which authorization is being requested, and the other authenticating EHR-A's own identity (as pre-registered with EHR-B).
@@ -250,6 +254,7 @@ The following sample claim set illustrates the use of the required claims for an
 {
    "exp": 1418702388,
    "azp": "55f9f559-2496-49d4-b6c3-351a586b7484",
+   "sub": "128641521",
    "iss": "https:\\/\\/authzserver.EHR-B.org\\/",
    "jti": "2402f87c-b6ce-45c4-95b0-7a3f2904997f",
    "iat": 1418698788,
@@ -264,3 +269,44 @@ Upon receipt, the EHR-A authorization server MUST validate the digital signature
 Refresh tokens are not supported in this profile.  
 
 The EHR-B authorization server MAY encrypt the access token using the EHR-A authorization server's public key. 
+
+
+#### FHIR Resource Retrieval
+
+The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication header as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the form-parameter or query-parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
+
+The access token MUST be presented to the EHR-B FHIR server by either the EHR-A authorization server (`azp` parameter in access token) or by the end-user on whose behalf the access was authorized (`sub` parameter).  How the token might be passed to the requesting end-user within EHR-A is beyond the scope of this specification.  
+
+Authorized requests MUST be made over TLS, and EHR-A MUST authenticate the EHR-B FHIR server as part of the TLS set-up. The EHR-B FHIR server MAY authenticate the EHR-A TLS-endpoint as well.  
+
+An EHR-A presenting entity MUST present the access token to the EHR-B FHIR server by issuing a [FHIR API call](http://www.hl7.org/fhir/http.html) to the FHIR endpoint on EHR-B's resource server. The request MUST include an `Authorization` header that MUST identify the `access_token` as a "Bearer" token:
+
+```
+    Authorization: Bearer [access_token]
+```
+
+(Note that in a real request, `access_token` is replaced
+with the actual token value.)
+
+For example:
+
+```
+GET https://ehr/fhir/Patient/123
+Authorization: Bearer i8hweunweunweofiwweoijewiwe
+
+{
+  "resourceType": "Patient",
+  "birthTime": ...
+}
+```
+
+EHR-B's FHIR resource server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
+
+Upon receipt of the access token, the EHR-B resource server MUST validate the digital signature and ensure that the token has not expired.  The EHR-B resource server MUST reject expired access tokens, and access tokens with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+
+The EHR-B resource server MUST validate that the `iss` parameter (token issuer) matches the URL of an EHR-B authorization server, and that the presenter of the token matches either the `azp` parameter (client_id of EHR-A authorization server to whom the token was issued) or the `sub` parameter (`requesting_practitioner.id`). 
+
+If the EHR-B resource server rejects a token for any reason, it MUST return a message to the EHR-A authorization server indicating the reason for rejection.  The message MUST NOT disclose any protected health information.  
+
+The EHR-B resource server MUST assure that the specified scope covers the requested FHIR resource(s), and MUST NOT return any resources beyond those authorized in the access token.  
+
