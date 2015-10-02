@@ -212,7 +212,7 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 The authentication JWT contains the details the EHR-B authorization server will need to know in order to authenticate the identity of the EHR-A authorization server.  The HTTP parameters for transporting the authentication JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
 
-* The value of the `client_assertion_type` is `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`
+* The value of the `client_assertion_type` is "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 * The value of the `client-assertion` parameter MUST contain a single signed authentication JWT
 
 The authorization JWT MUST be digitally signed by the EHR-A authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
