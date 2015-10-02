@@ -45,7 +45,7 @@ The JWT assertions passed between the two organizations could contain protected 
 
 The use of Transport Layer Security (TLS) to secure links between the two organizations protects against unauthorized disclosure of sensitive information in transit, and digital signatures protect against forgery of JWTs.  Each organization will need to implement protections against denial-of-service attacks against exposed interfaces.     
 
-To protect against token forgery and interception, the FHIR resource server must validate the access token, and assure that the resource requested is within the bounds of the access authorized.  
+To protect against token forgery and interception, the FHIR resource server must validate the access token, and assure that the resource requested is within the bounds of the access authorized.  Also, authorization servers and resource servers may use a combination of the JWT assertion ID (`jti`) and issuance and expiration time attributes (`iat` and `exp`) to protect against replay attacks.  
 
 The strength of the security mechanisms incorporated in this profile is highly dependent upon encryption keys, as they are used to establish the TLS channel between entities and to digitally sign the JWTs.  Effective key management policies and procedures are essential for both organizations.  See [NIST Special Publication 800-57](http://csrc.nist.gov/publications/nistpubs/800-57/sp800-57_part1_rev3_general.pdf), *Recommendation for Key Management:  Part I* for guidance in this area.   
 
@@ -219,6 +219,8 @@ The authorization JWT MUST be digitally signed by the EHR-A authorization server
 
 Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
+The EHR-B authorization server MAY use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect an attempts to replay authorization JWTs.  The EHR-B authorization server SHOULD reject authorization requests that have been previously processed and those received outside the time window within which they remain valid.  
+
 The authentication JWT contains the following claims. Note the similarity to claims in the authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
 
@@ -304,9 +306,8 @@ EHR-B's FHIR resource server MUST support the RS256 signature method and MAY use
 
 Upon receipt of the access token, the EHR-B resource server MUST validate the digital signature and ensure that the token has not expired.  The EHR-B resource server MUST reject expired access tokens, and access tokens with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
-The EHR-B resource server MUST validate that the `iss` parameter (token issuer) matches the URL of an EHR-B authorization server, and that the presenter of the token matches either the `azp` parameter (client_id of EHR-A authorization server to whom the token was issued) or the `sub` parameter (`requesting_practitioner.id`). 
+The EHR-B resource server MUST validate that the `iss` parameter (token issuer) matches the URL of an EHR-B authorization server, and that the presenter of the token matches either the `azp` parameter (client_id of EHR-A authorization server to whom the token was issued) or the `sub` parameter (`requesting_practitioner.id`).   The EHR-B resource server MAY use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect an attempts to replay an access token.  The EHR-B resource server SHOULD reject access tokens that have been previously processed and those received outside the time window within which they remain valid. 
 
 If the EHR-B resource server rejects a token for any reason, it MUST return a message to the EHR-A authorization server indicating the reason for rejection.  The message MUST NOT disclose any protected health information.  
 
 The EHR-B resource server MUST assure that the specified scope covers the requested FHIR resource(s), and MUST NOT return any resources beyond those authorized in the access token.  
-
