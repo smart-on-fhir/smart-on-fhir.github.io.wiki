@@ -89,19 +89,35 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 ### Sequence Diagram 
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABYFIFNlcnZlcjogIChPdXRzaWRlIHRoZSBzY29wZSBvZiB0aGlzIHByb2ZpbGUpXG5BbgA4BiBlbmQgdXNlciBoYXMgcmVxdWVzdGVkIGFjY2Vzc1xudG8gYSBGSElSIHJlc291cmNlIGhlbGQgYnkAeQVCLCBhbmRcbgBGBgB9DABLBWFncmVlZCB0byBhY3Qgb24gdGhlXG5lbmQtdXNlcidzIGJlaGFsZiBpbgBzCGluZwCBMwUAZQkAgWwGb3ZlcgCBWBdQcmVwYXJlAIE0CDpcbjEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVFxuMgAQFmVudGljAB4JCgCCUBMgLT4AgXYGAIJqEFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDESQANwVib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFmEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgkEOfQCFOgcAg0YJAIIzEVZhbGlkYXRlIEpXVHMAgzsFbWVkaWF0ZVxuAIUNBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFNAcgZGVuaWVkAIM8BQCDGw8AgzkIAIYqEVsALg1dCmVsc2UARwgAhDoIZWQAgSMgSXNzdWUgbmV3IE9BdXRoIEEAgTIGVG9rZW46XG57XG4iAIZYBl8AhB4FIjoic2VjcmV0LQCELQUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgR01AIUIBSByZXNwb25zZV0KZW5kAIgoJACIHQZwcmVzZW50cwCCUggARwZ0bwCHcQZCJ3MAiBsGcwCHcgYAh2gFAIg3BgCCKgoAiDUJcy4gAIY1HwCIaAUAiUUIR0UAhkcLZmhpcl9iYXNlAIZRBS9QYXRpZW50LzEyMwCERBIAOQ1Bc3N1cmUgdGhhdACCAwdpcyB2YWxpZFxuYW5kABMGaXQAg1oKAIFjCACJewUAiQINYmVpbmcAih4KAIRsBgBGBQCCXgYKUmV0dXJuAIokD3RvAIsmBgCFBggAgVkLAIR0GHsAimgIVHlwZTogIgCBZwciLCAiYmlydGhEYXRlIjouLi4AiFgHAIFkGVJlY29yZCBhYwCJdgVhcyBhIGRpc2NsbwCCDwVvZiBQSEkAhWQGaW4AgT0MAIJ9EgCGHhoAhFcIamUAYQUAhFsF&s=default)
+The sequence diagram below provides more detail regarding the transactions identified above. The numerals in the diagram correspond with the enumerated steps below the diagram.   
 
-[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABYFIFNlcnZlcjogIChPdXRzaWRlIHRoZSBzY29wZSBvZiB0aGlzIHByb2ZpbGUpXG5BbgA4BiBlbmQgdXNlciBoYXMgcmVxdWVzdGVkIGFjY2Vzc1xudG8gYSBGSElSIHJlc291cmNlIGhlbGQgYnkAeQVCLCBhbmRcbgBGBgB9DABLBWFncmVlZCB0byBhY3Qgb24gdGhlXG5lbmQtdXNlcidzIGJlaGFsZiBpbgBzCGluZwCBMwUAZQkAgWwGb3ZlcgCBWBdQcmVwYXJlAIE0CDpcbjEuIENyZWF0ZSBhbmQgc2lnbiBhdXRob3JpemF0aW9uIEpXVFxuMgAQFmVudGljAB4JCgCCUBMgLT4AgXYGAIJqEFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCDESQANwVib2R5OlxuZ3JhbnRfdHlwZT11cm46aWV0ZjpwYXJhbXM6b2F1dGg6ABwFLXR5cGU6and0LWJlYXJlciZcbmFzc2VydGlvbj17c2lnbmVkAIFmEn0mXG5jbGllbnRfACUJAE8cACYGLQBRCQBjEwA_ECsAcQwAgkEOfQCFOgcAg0YJAIIzEVZhbGlkYXRlIEpXVHMAgzsFbWVkaWF0ZVxuAIUNBiBpLmEudy4gaW5zdGl0dXRpb25hbCBwb2xpY3kKCmFsdACFNAcgZGVuaWVkAIM8BQCDGw8AgzkIAIYqEVsALg1dCmVsc2UARwgAhDoIZWQAgSMgSXNzdWUgbmV3IE9BdXRoIEEAgTIGVG9rZW46XG57XG4iAIZYBl8AhB4FIjoic2VjcmV0LQCELQUteHl6IixcbiJleHBpcmVzX2luIjozMDAsXG4uLi5cbn0AgR01AIUIBSByZXNwb25zZV0KZW5kAIgoJACIHQZwcmVzZW50cwCCUggARwZ0bwCHcQZCJ3MAiBsGcwCHcgYAh2gFAIg3BgCCKgoAiDUJcy4gAIY1HwCIaAUAiUUIR0UAhkcLZmhpcl9iYXNlAIZRBS9QYXRpZW50LzEyMwCERBIAOQ1Bc3N1cmUgdGhhdACCAwdpcyB2YWxpZFxuYW5kABMGaXQAg1oKAIFjCACJewUAiQINYmVpbmcAih4KAIRsBgBGBQCCXgYKUmV0dXJuAIokD3RvAIsmBgCFBggAgVkLAIR0GHsAimgIVHlwZTogIgCBZwciLCAiYmlydGhEYXRlIjouLi4AiFgHAIFkGVJlY29yZCBhYwCJdgVhcyBhIGRpc2NsbwCCDwVvZiBQSEkAhWQGaW4AgT0MAIJ9EgCGHhoAhFcIamUAYQUAhFsF&s=default)
+Note that prior to the start of this sequence, an end-user of an EHR-A clinical application has requested access to a FHIR resource held by EHR-B, and the EHR-A authorization server has agreed to act on the end-user's behalf in requesting the resource.  How the end-user requests access, and the policy and workflow involved in mediating the request are outside the scope of this profile.   
 
-* An end-user of the EHR in the requesting organization (EHR-A) initiates a request, the details of which are outside the scope of this specification.
-* EHR-A's authorization server prepares and digitally signs each of two JWTs: one describing the access for which authorization is being requested, and the other authenticating EHR-A's own identity (as pre-registered with EHR-B).
-* EHR-A posts the two JWTs to EHR-B's API for requesting access to FHIR resources.
-* EHR-B's authorization server validates each of the JWTs and mediates the access against organization B's policies.  If access is denied, EHR-B returns a denial response.  
-* If the requested access is allowed, EHR-B's authorization server issues an access token specifying the access authorized (which may be different from that requested).  
-* EHR-B returns the access token to EHR-A and records the action as a disclosure of PHI.  
-* EHR-A presents the access token to EHR-B's FHIR resource server.
-* EHR-B's FHIR server validates the access token and assures that it authorizes access to the resource being requested.  If not, EHR-B returns a denial response.
-* EHR-B returns the authorized resource to EHR-A.  
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHpWMgoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABkFIFNlcnZlcjogKDEpIFJlY2VpdmUgZW5kLXVzZXIgcmVxdWVzdFxuZm9yIGV4dGVybmFsIEZISVIgcmVzb3VyY2UAVQZvdmVyAEIWICgyKSBQcmVwYXJlAEgIOlxuMS4gQ3JlYXRlIGFuZCBzaWduIGF1dGhvcml6YXRpb24gSldUXG4yABAWZW50aWMAHgkKAIE9EyAtPgCBYgVCAIFWETMpIFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCCIAcAgUMJACsSNCkgVmFsaWRhdGUgSldUcwCBOAVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgKDUpIAAlB2RlbmllZACBPQUAgRwPAIE6CACDGBFbAC4NXQplbHNlICg2AEoJAII_CGVkAIEvIElzc3VlIG5ldyBPQXV0aACBDAgAggwFAF41AIJGBSByZXNwb25zZV0KZW5kCgCCfx8AhEcFAIR7CTcpIEdFAIMRC2ZoaXJfYmFzZQCDGwUvUGF0aWVudC8xMjMAgxkSADwOOCkgQXNzdXJlIHRoYXQAgRMHaXMgdmFsaWRcbmFuZAATBml0AIInCnMAgw8HXG50byB0aGUAhVsJIGJlaW5nAIYGCGVkAINABzkpIGluAEwFAIImDgCBSQsAgywaAIIkCGplY3Rpb24Ag0AIMTApAIEeBgCDAAdSZXR1cm4AhmUOIHRvAIc-BgBeEwCEHhh7AIcoCFR5cGU6ICIAgkQHIiwgImJpcnRoRGF0ZSI6Li4ufQCCOiAxAIgjBm9yZCBhAIE2BSBhcyBhIGRpc2NsbwCCbQVvZiBQSEkKCmVuZA&s=default)
+
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHpWMgoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABkFIFNlcnZlcjogKDEpIFJlY2VpdmUgZW5kLXVzZXIgcmVxdWVzdFxuZm9yIGV4dGVybmFsIEZISVIgcmVzb3VyY2UAVQZvdmVyAEIWICgyKSBQcmVwYXJlAEgIOlxuMS4gQ3JlYXRlIGFuZCBzaWduIGF1dGhvcml6YXRpb24gSldUXG4yABAWZW50aWMAHgkKAIE9EyAtPgCBYgVCAIFWETMpIFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCCIAcAgUMJACsSNCkgVmFsaWRhdGUgSldUcwCBOAVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgKDUpIAAlB2RlbmllZACBPQUAgRwPAIE6CACDGBFbAC4NXQplbHNlICg2AEoJAII_CGVkAIEvIElzc3VlIG5ldyBPQXV0aACBDAgAggwFAF41AIJGBSByZXNwb25zZV0KZW5kCgCCfx8AhEcFAIR7CTcpIEdFAIMRC2ZoaXJfYmFzZQCDGwUvUGF0aWVudC8xMjMAgxkSADwOOCkgQXNzdXJlIHRoYXQAgRMHaXMgdmFsaWRcbmFuZAATBml0AIInCnMAgw8HXG50byB0aGUAhVsJIGJlaW5nAIYGCGVkAINABzkpIGluAEwFAIImDgCBSQsAgywaAIIkCGplY3Rpb24Ag0AIMTApAIEeBgCDAAdSZXR1cm4AhmUOIHRvAIc-BgBeEwCEHhh7AIcoCFR5cGU6ICIAgkQHIiwgImJpcnRoRGF0ZSI6Li4ufQCCOiAxAIgjBm9yZCBhAIE2BSBhcyBhIGRpc2NsbwCCbQVvZiBQSEkKCmVuZA&s=default)
+
+1. An end-user of the EHR in the requesting organization (EHR-A) initiates a request, the details of which are outside the scope of this specification.
+
+2. EHR-A's authorization server prepares and digitally signs each of two JWTs: one describing the access for which authorization is being requested, and the other authenticating EHR-A's own identity (as pre-registered with EHR-B).
+
+3. EHR-A posts the two JWTs to EHR-B's API for requesting access to FHIR resources.
+
+4. EHR-B's authorization server validates each of the JWTs and mediates the access against organization B's policies.  If access is denied, EHR-B returns a denial response.  
+
+5. If EHR-B's authorization server denies the request, it returns an explanation. 
+
+6.  If the requested access is allowed, EHR-B's authorization server issues an access token specifying the access authorized (which may be different from that requested).   
+
+7. EHR-A presents the access token to EHR-B's FHIR resource server.
+
+8.  EHR-B's FHIR server validates the access token and assures that it authorizes access to the resource being requested.
+
+9.  If token cannot be validated, or the resource authorized is different from the resource being requested, EHR-B FHIR server returns a denial response.
+
+10. Else EHR-B FHIR server returns the authorized resource to EHR-A.  
+
+11.  EHR-B FHIR server records the release of the resource as a disclosure of PHI.  
 
 ### Details
 
@@ -128,6 +144,15 @@ The authorization JWT contains the details the EHR-B authorization server will n
 
 * The value of the "grant_type" is "urn:ietf:params:oauth:grant-type:jwt-bearer."
 * The value of the "assertion" parameter MUST contain a single signed authorization JWT.
+
+Example:
+```
+POST body: 
+grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&
+assertion={signed authorization JWT}&
+client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer&
+client_assertion+{signed authentication JWT}
+```
 
 The authorization JWT MUST be digitally signed by the EHR-A authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). 
 
