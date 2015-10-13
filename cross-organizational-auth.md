@@ -1,9 +1,9 @@
 # Cross-Organization Data Access Profile 
 
-## Status
+## 1.0 Status
 This document is a working draft of a OAuth 2.0 profile to support the [EHR-to-EHR use case](http://argonautwiki.hl7.org/images/e/ec/Argonaut_UseCasesV1-1.pdf) defined by [The Argonaut Project](http://argonautwiki.hl7.org/index.php?title=Main_Page).  
 
-## Summary
+## 2.0 Summary
 This profile of OAuth 2.0 specifies the application programming interface (API) for the organization-to-organization exchange described in the Argonaut Project's use case 5.   This profile enables an electronic health record (EHR) system in one organization to access FHIR resources managed by an EHR system in another organization, on a user's behalf.   
 
 *The OAuth 2.0 Authorization Framework*, [RFC 6749](https://tools.ietf.org/html/rfc6749), defines several methods of requesting authorization to access protected resources, all resulting in the issuance of an access token, which is then presented to retrieve the authorized resource.   *Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants*, [RFC7521](https://tools.ietf.org/html/rfc7521), is an abstract extension to OAuth 2.0 that provides a general framework for the use of assertions (i.e., security tokens) as client credentials and/or authorization grants.  *JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants*, [RFC7523](https://tools.ietf.org/html/rfc7523)) profiles the OAuth Assertion Framework (RFC7521) to define an extension grant type that uses a JWT Bearer Token to request an OAuth 2.0 access token as well as for use as client credentials. 
@@ -26,14 +26,14 @@ The authorization JWT conveys the identity of the authenticated end user, and co
 
 While a single authorization JWT could be used for both purposes, this specification calls for the use of separate authentication and authorization JWTs to allow for potential future use cases wherein a third party might generate an authorization JWT that is presented by an EHR that is trusted by the data holder.  Treating authentication and authorization as two separate claims enables support for such use cases under one consistent set of processing rules. 
 
-### Limitations
+### 2.1 Limitations
 This specification does not address inter-organizational agreements or specific policies enforced by the organizations involved in the exchange.  
 
 This specification does not address the workflow involved in enabling an end-user to request an external resource, nor the workflow for presenting the retrieved resource to the end-user.
 
 The Argonaut EHR-to-EHR use case states as a pre-condition that the requesting EHR knows the patient identifier used by the data holder to identify the individual whose data are being requested.  Therefore, the design described here is silent about how patient matching is accomplished. 
 
-## Security and Privacy Considerations
+## 3.0 Security and Privacy Considerations
 
 The two organizations that operate the EHRs involved in the exchange dictate the rules under which FHIR resources may be requested and accessed.  Each EHR’s authorization server controls security-critical operations, including client registration, authentication, JWT validation, authorized scopes, and the structure and format of access requests.  The implementation and management of the authorization server is critical to the protection of FHIR resources, and to adherence with any agreements in place between the two organizations sharing data.   
 
@@ -45,9 +45,9 @@ To protect against token forgery and interception, the FHIR resource server must
 
 The strength of the security mechanisms incorporated in this profile is highly dependent upon encryption keys, as they are used to establish the TLS channel between entities and to digitally sign the JWTs.  Effective key management policies and procedures are essential for both organizations.  See [NIST Special Publication 800-57](http://csrc.nist.gov/publications/nistpubs/800-57/sp800-57_part1_rev3_general.pdf), *Recommendation for Key Management:  Part I* for guidance in this area.   
 
-## Specification
+## 4.0 Specification
 
-### Underlying Standards
+### 4.1 Underlying Standards
 
 * [HL7 FHIR RESTful API](http://www.hl7.org/fhir/http.html)
 * [FHIR resource conformance specification](https://www.hl7.org/fhir/conformance.html)
@@ -59,13 +59,14 @@ The strength of the security mechanisms incorporated in this profile is highly d
 * [RFC6819](https://tools.ietf.org/html/rfc6819), OAuth 2.0 Threat Model and Security Considerations
 * [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature
 * [RFC7517](http://www.rfc-editor.org/rfc/rfc7517.txt), JSON Web Key
+* [RFC7519](https://tools.ietf.org/html/rfc7519), JSON Web Token (JWT)
 * [RFC7521](https://tools.ietf.org/html/rfc7521), Assertion Framework for OAuth 2.0 Client Authentication and
 Authorization Grants
 * [RFC7523](https://tools.ietf.org/html/rfc7523), JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants
 * [RFC7591](https://www.rfc-editor.org/rfc/rfc7591.txt), OAuth 2.0 Dynamic Client Registration Protocol
 * [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14)
 
-### Terminology
+### 4.2 Terminology
 
 This profile inherits terminology from the standards referenced above.  
 
@@ -81,21 +82,21 @@ Client | A software entity that requests OAuth access tokens from an authorizati
 FHIR resource | A health-information resource defined using the HL7 FHIR standard.
 Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits authorization and authentication JWTs in order to receive access tokens.  
 
-### Actors and Transactions
+### 4.3 Actors and Transactions
 
 ![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQVxuQXV0aHogU2VydmVyIC0-IEVIUi1CAAkOOiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eSBhbmQgcmVxdWVzdFxuYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdIABmBQBFDwBjCABzDzogW0dyYW50IE9BdXRoIABKCWtlbl0AgRMfAHAFAD0JUHJlc2VudAAvEwAdDgBuGlJldHVybgCBPQ8KCiA&s=default)
 
 [edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQVxuQXV0aHogU2VydmVyIC0-IEVIUi1CAAkOOiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eSBhbmQgcmVxdWVzdFxuYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdIABmBQBFDwBjCABzDzogW0dyYW50IE9BdXRoIABKCWtlbl0AgRMfAHAFAD0JUHJlc2VudAAvEwAdDgBuGlJldHVybgCBPQ8KCiA&s=default)
 
-### Sequence Diagram 
+### 4.4 Sequence Diagram 
 
 The sequence diagram below provides more detail regarding the transactions identified above. The numerals in the diagram correspond with the enumerated steps below the diagram.   
 
 Note that prior to the start of this sequence, an end-user of an EHR-A clinical application has requested access to a FHIR resource held by EHR-B, and the EHR-A authorization server has agreed to act on the end-user's behalf in requesting the resource.  How the end-user requests access, and the policy and workflow involved in mediating the request are outside the scope of this profile.   
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHpWMgoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABkFIFNlcnZlcjogKDEpIFJlY2VpdmUgZW5kLXVzZXIgcmVxdWVzdFxuZm9yIGV4dGVybmFsIEZISVIgcmVzb3VyY2UAVQZvdmVyAEIWICgyKSBQcmVwYXJlAEgIOlxuMS4gQ3JlYXRlIGFuZCBzaWduIGF1dGhvcml6YXRpb24gSldUXG4yABAWZW50aWMAHgkKAIE9EyAtPgCBYgVCAIFWETMpIFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCCIAcAgUMJACsSNCkgVmFsaWRhdGUgSldUcwCBOAVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgKDUpIAAlB2RlbmllZACBPQUAgRwPAIE6CACDGBFbAC4NXQplbHNlICg2AEoJAII_CGVkAIEvIElzc3VlIG5ldyBPQXV0aACBDAgAggwFAF41AIJGBSByZXNwb25zZV0KZW5kCgCCfx8AhEcFAIR7CTcpIEdFAIMRC2ZoaXJfYmFzZQCDGwUvUGF0aWVudC8xMjMAgxkSADwOOCkgQXNzdXJlIHRoYXQAgRMHaXMgdmFsaWRcbmFuZAATBml0AIInCnMAgw8HXG50byB0aGUAhVsJIGJlaW5nAIYGCGVkAINABzkpIGluAEwFAIImDgCBSQsAgywaAIIkCGplY3Rpb24Ag0AIMTApAIEeBgCDAAdSZXR1cm4AhmUOIHRvAIc-BgBeEwCEHhh7AIcoCFR5cGU6ICIAgkQHIiwgImJpcnRoRGF0ZSI6Li4ufQCCOiAxAIgjBm9yZCBhAIE2BSBhcyBhIGRpc2NsbwCCbQVvZiBQSEkKCmVuZA&s=default)
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQXV0aHpWMgoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABkFIFNlcnZlcjogKDEpIFJlY2VpdmUgZW5kLXVzZXIgcmVxdWVzdFxuZm9yIGV4dGVybmFsIEZISVIgcmVzb3VyY2UAVQZvdmVyAEIWICgyKSBQcmVwYXJlAEgIOlxuMS4gQ3JlYXRlIGFuZCBzaWduIGF1dGhvcml6YXRpb24gSldUXG4yABAWZW50aWMAHgkKAIE9EyAtPgCBYgVCAIFWETMpIFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCCIAcAgUMJACsSNCkgVmFsaWRhdGUgSldUcwCBOAVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgACEHZGVuaWVkAIE5BQCBGA8AgTYIAIMTEjUpIFsAMg1dCmVsc2UASwgAgjsIZWQAgSohNgCDDApuZXcgT0F1dGgAgRIIAIIOBQBrLjcAgQ8KAIJMBSByZXNwb25zZV0KZW5kCgCDBR8AhE0FAIUBCTgpIEdFAIMXC2ZoaXJfYmFzZQCDIQUvUGF0aWVudC8xMjMAgx8SADwOOSkgQXNzdXJlIHRoYXQAgRMHaXMgdmFsaWRcbmFuZAATBml0AIIxCnMAgxkHXG50byB0aGUAhWEJIGJlaW5nAIYMCGVkAINHBm4ARwUAgiUOAIFECwCDMRoxMCkgWwCCJAhqZWN0aW9uAINHBwA1HgA4GjEpIHsAhxAIVHlwZTogIgCCJgciLCAiYmlydGhEYXRlIjouLi59AIIcIDEyAIgMBW9yZCBhAIEYBSBhcyBhIGRpc2NsbwCCTwVvZiBQSEkKCmVuZA&s=default)
 
-[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHpWMgoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABkFIFNlcnZlcjogKDEpIFJlY2VpdmUgZW5kLXVzZXIgcmVxdWVzdFxuZm9yIGV4dGVybmFsIEZISVIgcmVzb3VyY2UAVQZvdmVyAEIWICgyKSBQcmVwYXJlAEgIOlxuMS4gQ3JlYXRlIGFuZCBzaWduIGF1dGhvcml6YXRpb24gSldUXG4yABAWZW50aWMAHgkKAIE9EyAtPgCBYgVCAIFWETMpIFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCCIAcAgUMJACsSNCkgVmFsaWRhdGUgSldUcwCBOAVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgKDUpIAAlB2RlbmllZACBPQUAgRwPAIE6CACDGBFbAC4NXQplbHNlICg2AEoJAII_CGVkAIEvIElzc3VlIG5ldyBPQXV0aACBDAgAggwFAF41AIJGBSByZXNwb25zZV0KZW5kCgCCfx8AhEcFAIR7CTcpIEdFAIMRC2ZoaXJfYmFzZQCDGwUvUGF0aWVudC8xMjMAgxkSADwOOCkgQXNzdXJlIHRoYXQAgRMHaXMgdmFsaWRcbmFuZAATBml0AIInCnMAgw8HXG50byB0aGUAhVsJIGJlaW5nAIYGCGVkAINABzkpIGluAEwFAIImDgCBSQsAgywaAIIkCGplY3Rpb24Ag0AIMTApAIEeBgCDAAdSZXR1cm4AhmUOIHRvAIc-BgBeEwCEHhh7AIcoCFR5cGU6ICIAgkQHIiwgImJpcnRoRGF0ZSI6Li4ufQCCOiAxAIgjBm9yZCBhAIE2BSBhcyBhIGRpc2NsbwCCbQVvZiBQSEkKCmVuZA&s=default)
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQXV0aHpWMgoKCk5vdGUgbGVmdCBvZiBFSFItQVxuABkFIFNlcnZlcjogKDEpIFJlY2VpdmUgZW5kLXVzZXIgcmVxdWVzdFxuZm9yIGV4dGVybmFsIEZISVIgcmVzb3VyY2UAVQZvdmVyAEIWICgyKSBQcmVwYXJlAEgIOlxuMS4gQ3JlYXRlIGFuZCBzaWduIGF1dGhvcml6YXRpb24gSldUXG4yABAWZW50aWMAHgkKAIE9EyAtPgCBYgVCAIFWETMpIFBPU1QgaHR0cHM6Ly97dG9rZW5fdXJpfQCCIAcAgUMJACsSNCkgVmFsaWRhdGUgSldUcwCBOAVtZWRpYXRlXG5hY2Nlc3MgaS5hLncuIGluc3RpdHV0aW9uYWwgcG9saWN5CgphbHQgACEHZGVuaWVkAIE5BQCBGA8AgTYIAIMTEjUpIFsAMg1dCmVsc2UASwgAgjsIZWQAgSohNgCDDApuZXcgT0F1dGgAgRIIAIIOBQBrLjcAgQ8KAIJMBSByZXNwb25zZV0KZW5kCgCDBR8AhE0FAIUBCTgpIEdFAIMXC2ZoaXJfYmFzZQCDIQUvUGF0aWVudC8xMjMAgx8SADwOOSkgQXNzdXJlIHRoYXQAgRMHaXMgdmFsaWRcbmFuZAATBml0AIIxCnMAgxkHXG50byB0aGUAhWEJIGJlaW5nAIYMCGVkAINHBm4ARwUAgiUOAIFECwCDMRoxMCkgWwCCJAhqZWN0aW9uAINHBwA1HgA4GjEpIHsAhxAIVHlwZTogIgCCJgciLCAiYmlydGhEYXRlIjouLi59AIIcIDEyAIgMBW9yZCBhAIEYBSBhcyBhIGRpc2NsbwCCTwVvZiBQSEkKCmVuZA&s=default)
 
 1. An end-user of the EHR in the requesting organization (EHR-A) initiates a request, the details of which are outside the scope of this specification.
 
@@ -103,31 +104,33 @@ Note that prior to the start of this sequence, an end-user of an EHR-A clinical 
 
 3. EHR-A posts the two JWTs to EHR-B's API for requesting access to FHIR resources.
 
-4. EHR-B's authorization server validates each of the JWTs and mediates the access against organization B's policies.  If access is denied, EHR-B returns a denial response.  
+4. EHR-B's authorization server validates each of the JWTs and mediates the access against organization B's policies.  
 
-5. If EHR-B's authorization server denies the request, it returns an explanation. 
+5. If access is denied, EHR-B returns a denial response, with an explanation.  
 
-6.  If the requested access is allowed, EHR-B's authorization server issues an access token specifying the access authorized (which may be different from that requested).   
+6.  If the requested access is allowed, EHR-B's authorization server prepares an OAuth 2.0 bearer access token specifying the access authorized (which may be different from that requested).  
 
-7. EHR-A presents the access token to EHR-B's FHIR resource server.
+7. EHR-B returns to EHR-A a digitally signed JWT containing the access token. 
 
-8.  EHR-B's FHIR server validates the access token and assures that it authorizes access to the resource being requested.
+8. EHR-A presents the access token to EHR-B's FHIR resource server.
 
-9.  If token cannot be validated, or the resource authorized is different from the resource being requested, EHR-B FHIR server returns a denial response.
+9.  EHR-B's FHIR server validates the access token and assures that it authorizes access to the resource being requested.
 
-10. Else EHR-B FHIR server returns the authorized resource to EHR-A.  
+10.  If the token cannot be validated, or the resource authorized is different from the resource being requested, EHR-B FHIR server returns a denial response.
 
-11.  EHR-B FHIR server records the release of the resource as a disclosure of PHI.  
+11. Else EHR-B FHIR server returns the authorized resource to EHR-A.  
 
-### Details
+12.  EHR-B FHIR server records the release of the resource as a disclosure of PHI.  
 
-#### Requester Registration
+### 4.5 Details
+
+#### 4.5.1 Requester Registration
 
 In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  If EHR-B chooses to implement dynamic registration, it is RECOMMENDED that the implementation be in accordance with [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
 
 The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
-#### Servers  
+#### 4.5.2 Servers  
 
 OAuth 2.0 authorization and resource servers MUST conform to applicable recommendations found in the Security Considerations sections of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6819](https://tools.ietf.org/html/rfc6819).  EHR-B servers MUST protect all communications to and from their OAuth endpoints using TLS as specified in [RFC5246](https://tools.ietf.org/html/rfc5246).  Minimally, the EHR-B server MUST authenticate itself to the requester (EHR-A).  Depending upon the policy enforced by EHR-B, authentication of the EHR-A TLS endpoint is OPTIONAL.   
 
@@ -138,7 +141,7 @@ The conformance statement MUST identify the following OAuth 2.0 endpoints:
 * `token_endpoint`: The fully qualified URI of the server’s token endpoint 
 * `jwks_uri`: The fully qualified URI of the server’s public key in JSON Web Key Set (JWKS) format
 
-#### Authorization Token
+#### 4.5.3 Authorization Token
 
 The authorization JWT contains the details the EHR-B authorization server will need to know in order to provide access to a FHIR resource.  The HTTP parameters for transporting the authorization JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
 
@@ -223,7 +226,7 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
         }]}}]}}
 ```
 
-#### Authentication JWT
+#### 4.5.4 Authentication JWT
 
 The authentication JWT contains the details the EHR-B authorization server will need to know in order to authenticate the identity of the EHR-A authorization server.  The HTTP parameters for transporting the authentication JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
 
@@ -244,55 +247,47 @@ The authentication JWT contains the following claims. Note the similarity to cla
 iss |REQUIRED | Requesting EHR's issuer URI; i.e., the EHR-A authorization server's URL 
 sub |REQUIRED | The OAuth `client_id` by which EHR-B knows the EHR-A authorization server 
 aud|REQUIRED |EHR-B authorization server's `token_URL` (the same URL to which this authentication JWT will be posted)
-exp|REQUIRED|Expiration time integer for this authentication JWT, expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future
+expires_in |REQUIRED|The expiration time (integer number of seconds since from 1970-01-01T00:00:00Z UTC), after which this authentication JWT MUST BE considered invalid.  This time MUST BE no more than five minutes in the future
 jti|REQUIRED|A nonce string value that uniquely identifies this authentication JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
 kid | REQUIRED | `Key_id` of the keypair used to digitally sign this token 
 iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
 
-#### Access Token
+#### 4.5.5 OAuth 2.0 Bearer Access Token
 
-The EHR-B authorization server MUST return either an access token or a message indicating that the authorization request has been denied.  
+The EHR-B authorization server MUST return either an OAuth 2.0 access token or a message indicating that the authorization request has been denied.  
 
-The access token MUST be a JWT bearer token containing the following claims:
+The access token MUST be an OAuth 2.0 bearer token as specified in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750).  The response MUST BE a JWT containing the following claims.
 
 |Claim | Priority |Description |
 |------|----------|------------|
-iss | REQUIRED | The issuer URL of the server that issued the token; i.e., the EHR-B authorization server's URL
-azp | REQUIRED | The `client_id` of the client to whom this token was issued; i.e., the EHR-A authorization server
-sub | REQUIRED | EHR-A's id for the user on whose behalf this request was made. Matches `requesting_practitioner.id`
-kid | REQUIRED | The `key_ID` of the keypair used to sign this token
-exp | REQUIRED | The expiration time (integer number of seconds since from 1970-01-01T00:00:00Z UTC), after which the token MUST be considered invalid.  
-jti | REQUIRED | A unique JWT Token ID value with at least 128 bits of entropy. This value MUST NOT be re-used in another token. Clients MUST check for reuse of `jti` values and reject all tokens issued with duplicate `jti` values.
-aud | OPTIONAL | An array of identifier(s) of FHIR resources for which the token is valid; may contain multiple values.  Included at the discretion of the EHR-B authorization server
+access_token | REQUIRED | The access token issued by the EHR-B authorization server
+token_type | REQUIRED | Fixed value: `bearer`.
+expires_in | REQUIRED | The expiration time (integer number of seconds since from 1970-01-01T00:00:00Z UTC), after which the access token MUST BE considered invalid.  
+scope |	REQUIRED | Scope of access authorized. Note that this can be different from the scopes requested by EHR-A
+kid | REQUIRED | The `key_ID` of the keypair EHR-B used to sign this JWT
 
 The following sample claim set illustrates the use of the required claims for an access token as defined in this profile; additional claims MAY be included in the claim set:
 
 ```
 {
-   "exp": 1418702388,
-   "azp": "55f9f559-2496-49d4-b6c3-351a586b7484",
-   "sub": "128641521",
-   "iss": "https:\\/\\/authzserver.EHR-B.org\\/",
-   "jti": "2402f87c-b6ce-45c4-95b0-7a3f2904997f",
-   "iat": 1418698788,
+  "access_token": "i8hweunweunweofiwweoijewiwe",
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "scope": "patient/Observation.read patient/Patient.read",
    “kid”: “rsa1”
 }
-```
 
-The access token MUST be digitally signed by the EHR-B authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using its own private key.  Both the EHR-A and EHR-B servers MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
+EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
-Upon receipt, the EHR-A authorization server MUST validate the digital signature and MUST reject access tokens with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+Access tokens SHOULD have a valid lifetime no greater than one hour. The JWT containing the access token MUST BE digitally signed by the EHR-B authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using its own private key.  Both the EHR-A and EHR-B servers MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). The EHR-B authorization server MAY encrypt the JWT using the EHR-A authorization server's public key. 
+
+Upon receipt, the EHR-A authorization server MUST validate the digital signature and MUST reject JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
 Refresh tokens are not supported in this profile.  
 
-The EHR-B authorization server MAY encrypt the access token using the EHR-A authorization server's public key. 
+#### 4.5.6 FHIR Resource Retrieval
 
-
-#### FHIR Resource Retrieval
-
-Clients SHOULD make authenticated requests with a bearer token using the "Authorization" request header field with the "Bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
-
-The access token MUST be presented to the EHR-B FHIR server by either the EHR-A authorization server (`azp` parameter in access token) or by the end-user on whose behalf the access was authorized (`sub` parameter).  How the token might be passed to the requesting end-user within EHR-A is beyond the scope of this specification.  
+Clients SHOULD make authenticated requests with a bearer token using the "Authorization Request Header Field with the "bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
 
 Authorized requests MUST be made over TLS, and EHR-A MUST authenticate the EHR-B FHIR server as part of the TLS set-up. The EHR-B FHIR server MAY authenticate the EHR-A TLS-endpoint as well.  
 
