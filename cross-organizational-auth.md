@@ -78,6 +78,7 @@ Table 1 below defines some of the terms defined in the standards referenced abov
 |------|----------|------------|
 Access token |  A token that EHR-B issues to EHR-A (as client to EHR-B) and which EHR-A then passes to EHR-B's FHIR resource server as proof of access authorization.
 Authorization server | A server that implements the OAuth 2.0 endpoints, and issues authorization tokens to clients.  In this specification, EHR-A's authorization server, having authorized an internal request for an external FHIR resource, then acts as a client to EHR-B's authorization server to present the request on behalf of the end user.  
+Bearer token | A security token with the property that any party in possession of the token (a "bearer") can use the token in any way that any other party in possession of it can.  Using a bearer token does not require a bearer to prove possession of cryptographic key material (proof-of-possession).  EHR-B mediates requests for authorization received from EHR-A, and if the request is authorized, EHR-B issues a bearer token to EHR-A.  
 Client | A software entity that requests OAuth access tokens from an authorization server.
 FHIR resource | A health-information resource defined using the HL7 FHIR standard.
 Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits authorization and authentication JWTs in order to receive access tokens.  
