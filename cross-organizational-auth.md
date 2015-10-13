@@ -290,7 +290,7 @@ The EHR-B authorization server MAY encrypt the access token using the EHR-A auth
 
 #### FHIR Resource Retrieval
 
-The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication header as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the form-parameter or query-parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
+The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
 
 The access token MUST be presented to the EHR-B FHIR server by either the EHR-A authorization server (`azp` parameter in access token) or by the end-user on whose behalf the access was authorized (`sub` parameter).  How the token might be passed to the requesting end-user within EHR-A is beyond the scope of this specification.  
 
