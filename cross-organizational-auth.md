@@ -129,7 +129,7 @@ Note that prior to the start of this sequence, an end-user of an EHR-A clinical 
 
 In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  If EHR-B chooses to implement dynamic registration, it is RECOMMENDED that the implementation be in accordance with [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
 
-The EHR-A authorization server MUST have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server MUST have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
+The EHR-A authorization server SHALL have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server SHALL have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
 #### 4.5.2 Servers  
 
@@ -255,9 +255,9 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 #### 4.5.5 OAuth 2.0 Bearer Access Token
 
-The EHR-B authorization server MUST return either an OAuth 2.0 access token or a message indicating that the authorization request has been denied.  
+The EHR-B authorization server SHALL return either an OAuth 2.0 access token or a message indicating that the authorization request has been denied.  
 
-The access token MUST be an OAuth 2.0 bearer token as specified in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750).  The response MUST BE a JWT containing the following claims.
+The access token MUST BE an OAuth 2.0 bearer token as specified in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750).  The response MUST BE a JWT containing the following claims.
 
 |Claim | Priority |Description |
 |------|----------|------------|
@@ -277,6 +277,7 @@ The following sample claim set illustrates the use of the required claims for an
   "scope": "patient/Observation.read patient/Patient.read",
    “kid”: “rsa1”
 }
+```
 
 EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
@@ -290,7 +291,7 @@ Refresh tokens are not supported in this profile.
 
 Clients SHOULD make authenticated requests with a bearer token using the "Authorization Request Header Field with the "bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
 
-Authorized requests MUST be made over TLS, and EHR-A MUST authenticate the EHR-B FHIR server as part of the TLS set-up. The EHR-B FHIR server MAY authenticate the EHR-A TLS-endpoint as well.  
+Authorized requests MUST BE made over TLS, and EHR-A MUST authenticate the EHR-B FHIR server as part of the TLS set-up. The EHR-B FHIR server MAY authenticate the EHR-A TLS-endpoint as well.  
 
 An EHR-A presenting entity MUST present the access token to the EHR-B FHIR server by issuing a [FHIR API call](http://www.hl7.org/fhir/http.html) to the FHIR endpoint on EHR-B's resource server. The request MUST include an `Authorization` header that MUST identify the `access_token` as a "Bearer" token:
 
