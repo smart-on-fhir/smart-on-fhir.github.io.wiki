@@ -109,9 +109,9 @@ Note that prior to the start of this sequence, an end-user of an EHR-A clinical 
 
 5. If access is denied, EHR-B returns a denial response, with an explanation.  
 
-6.  If the requested access is allowed, EHR-B's authorization server prepares an OAuth 2.0 bearer access token specifying the access authorized (which may be different from that requested).  
+6.  If the requested access is allowed, EHR-B's authorization server generates an OAuth 2.0 bearer access token specifying the access authorized (which may be different from that requested).  
 
-7. EHR-B returns to EHR-A a digitally signed JWT containing the access token. 
+7. EHR-B returns the access token to EHR-A. 
 
 8. EHR-A presents the access token to EHR-B's FHIR resource server.
 
@@ -129,13 +129,13 @@ Note that prior to the start of this sequence, an end-user of an EHR-A clinical 
 
 In advance of the exchange profiled in this specification, the EHR-A authorization server MUST register with the EHR-B authorization server.  If EHR-B chooses to implement dynamic registration, it is RECOMMENDED that the implementation be in accordance with [RFC7591](http://www.rfc-editor.org/rfc/rfc7591.txt).  
 
-The EHR-A authorization server SHALL have been issued a public and private key pair for use in digitally signing the JWTs. The EHR-A authorization server SHALL have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
+The EHR-A authorization server SHALL have been issued a public/private key pair for use in digitally signing the JWT requests. The EHR-A authorization server SHALL have registered its public key with EHR-B by either sending the public key directly in the `jwks` metadata field or by registering a `jwks_uri` that MUST be reachable by the EHR-B authorization server. It is RECOMMENDED that EHR-A register its key using a `jwks_uri` if possible as this allows for key rotation more easily.  The `jwks` field or the content available from the `jwks_uri` of a client MUST contain a public key in JWK Set format.
 
 #### 4.5.2 Servers  
 
-OAuth 2.0 authorization and resource servers MUST conform to applicable recommendations found in the Security Considerations sections of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6819](https://tools.ietf.org/html/rfc6819).  EHR-B servers MUST protect all communications to and from their OAuth endpoints using TLS as specified in [RFC5246](https://tools.ietf.org/html/rfc5246).  Minimally, the EHR-B server MUST authenticate itself to the requester (EHR-A).  Depending upon the policy enforced by EHR-B, authentication of the EHR-A TLS endpoint is OPTIONAL.   
+OAuth 2.0 authorization and resource servers MUST conform to applicable recommendations found in the Security Considerations sections of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6819](https://tools.ietf.org/html/rfc6819).  EHR-B servers MUST protect all communications to and from their OAuth endpoints using TLS as specified in [RFC5246](https://tools.ietf.org/html/rfc5246).  Minimally, the EHR-B servers MUST authenticate themselves to the requester (EHR-A).  Authentication of the EHR-A TLS endpoint is OPTIONAL, depending upon the policy enforced by EHR-B.   
 
-Authorization servers MUST publish a conformance statement as defined in the [FHIR resource conformance specification](https://www.hl7.org/fhir/conformance.html).   The conformance statement describes the features implemented in the server, and the rules with which an application needs to conform. 
+The EHR-B authorization server MUST publish a conformance statement as defined in the [FHIR resource conformance specification](https://www.hl7.org/fhir/conformance.html).   The conformance statement describes the features implemented in the server, and the rules with which an application needs to conform. 
 
 The conformance statement MUST identify the following OAuth 2.0 endpoints:
 * `issuer`: The fully qualified issuer URI of the server
@@ -144,9 +144,9 @@ The conformance statement MUST identify the following OAuth 2.0 endpoints:
 
 #### 4.5.3 Authorization Token
 
-The authorization JWT contains the details the EHR-B authorization server will need to know in order to provide access to a FHIR resource.  The HTTP parameters for transporting the authorization JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
+The authorization request SHALL BE a JWT, as defined in [RFC7519](https://tools.ietf.org/html/rfc7519) and SHALL contain the details the EHR-B authorization server will need to know in order to mediate the request for access to a FHIR resource.  The HTTP parameters for transporting the authorization JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint SHALL BE as defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
 
-* The value of the "grant_type" is "urn:ietf:params:oauth:grant-type:jwt-bearer."
+* The value of the "grant_type" MUST BE "urn:ietf:params:oauth:grant-type:jwt-bearer."
 * The value of the "assertion" parameter MUST contain a single signed authorization JWT.
 
 Example:
@@ -162,7 +162,7 @@ The authorization JWT MUST be digitally signed by the EHR-A authorization server
 
 Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
-The authorization JWT contains claims relating to the resource being requested (e.g., FHIR patient resource, data scope, requesting practitioner, reason) and claims necessary to help ensure the security of the exchange (expiration time, issuer, subject, a token identifier; see [RFC7523](https://tools.ietf.org/html/rfc7523) for details):
+The authorization JWT SHALL contain claims relating to the resource being requested (e.g., FHIR patient resource, data scope, requesting practitioner, reason) and claims necessary to help ensure the security of the exchange (expiration time, issuer, subject, a token identifier; see [RFC7523](https://tools.ietf.org/html/rfc7523) for details):
 
 |Claim |Priority |Description |
 |------|----------|------------|
@@ -178,8 +178,6 @@ exp|REQUIRED|Expiration time integer after which this authorization JWT MUST be 
 kid | REQUIRED | Key id of the encryption key used to digitally sign this token
 jti|REQUIRED|A nonce string value that uniquely identifies this authorization JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
 iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
-
-
 
 ##### Example
 
@@ -229,7 +227,7 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 #### 4.5.4 Authentication JWT
 
-The authentication JWT contains the details the EHR-B authorization server will need to know in order to authenticate the identity of the EHR-A authorization server.  The HTTP parameters for transporting the authentication JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint are defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
+The authentication JWT SHALL BE a JWT as defined in [RFC7519](https://tools.ietf.org/html/rfc7519) and SHALL contain the details the EHR-B authorization server will need to know in order to authenticate the identity of the EHR-A authorization server.  The HTTP parameters for transporting the authentication JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint SHALL BE as defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
 
 * The value of the `client_assertion_type` is "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 * The value of the `client-assertion` parameter MUST contain a single signed authentication JWT
@@ -238,9 +236,9 @@ The authorization JWT MUST be digitally signed by the EHR-A authorization server
 
 Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
-The EHR-B authorization server MAY use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect an attempts to replay authorization JWTs.  The EHR-B authorization server SHOULD reject authorization requests that have been previously processed and those received outside the time window within which they remain valid.  
+The EHR-B authorization server MAY use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect any attempts to replay authorization JWTs.  The EHR-B authorization server SHOULD reject authorization requests that have been previously processed and those received outside the time window within which they remain valid.  
 
-The authentication JWT contains the following claims. Note the similarity to claims in the authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
+The authentication JWT SHALL contain the following claims. Note the similarity to claims in the authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
 
 |Claim | Priority |Description |
@@ -255,45 +253,21 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 #### 4.5.5 OAuth 2.0 Bearer Access Token
 
-The EHR-B authorization server SHALL return either an OAuth 2.0 access token or a message indicating that the authorization request has been denied.  
-
-The access token MUST BE an OAuth 2.0 bearer token as specified in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750).  The response MUST BE a JWT containing the following claims.
-
-|Claim | Priority |Description |
-|------|----------|------------|
-access_token | REQUIRED | The access token issued by the EHR-B authorization server
-token_type | REQUIRED | Fixed value: `bearer`.
-expires_in | REQUIRED | The expiration time (integer number of seconds since from 1970-01-01T00:00:00Z UTC), after which the access token MUST BE considered invalid.  
-scope |	REQUIRED | Scope of access authorized. Note that this can be different from the scopes requested by EHR-A
-kid | REQUIRED | The `key_ID` of the keypair EHR-B used to sign this JWT
-
-The following sample claim set illustrates the use of the required claims for an access token as defined in this profile; additional claims MAY be included in the claim set:
-
-```
-{
-  "access_token": "i8hweunweunweofiwweoijewiwe",
-  "token_type": "bearer",
-  "expires_in": 3600,
-  "scope": "patient/Observation.read patient/Patient.read",
-   “kid”: “rsa1”
-}
-```
+The EHR-B authorization server SHALL return either a digitally signed access token as defined in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750), or a message indicating that the authorization request has been denied.  The access token (a string of characters) is essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
 
 EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
-Access tokens SHOULD have a valid lifetime no greater than one hour. The JWT containing the access token MUST BE digitally signed by the EHR-B authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using its own private key.  Both the EHR-A and EHR-B servers MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14). The EHR-B authorization server MAY encrypt the JWT using the EHR-A authorization server's public key. 
-
-Upon receipt, the EHR-A authorization server MUST validate the digital signature and MUST reject JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+Access tokens SHOULD have a valid lifetime no greater than one hour.  
 
 Refresh tokens are not supported in this profile.  
 
 #### 4.5.6 FHIR Resource Retrieval
 
-Clients SHOULD make authenticated requests with a bearer token using the "Authorization Request Header Field with the "bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
+EHR-A SHOULD use the "Authorization Request Header Field with the "bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750) to present the access token to the EHR-B FHIR Resource Server.  The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
 
-Authorized requests MUST BE made over TLS, and EHR-A MUST authenticate the EHR-B FHIR server as part of the TLS set-up. The EHR-B FHIR server MAY authenticate the EHR-A TLS-endpoint as well.  
+Authorized requests MUST BE made over TLS, and EHR-A MUST authenticate the EHR-B FHIR Server as part of the TLS set-up. The EHR-B FHIR server MAY require that EHR-A authenticate itself as well.  
 
-An EHR-A presenting entity MUST present the access token to the EHR-B FHIR server by issuing a [FHIR API call](http://www.hl7.org/fhir/http.html) to the FHIR endpoint on EHR-B's resource server. The request MUST include an `Authorization` header that MUST identify the `access_token` as a "Bearer" token:
+EHR-A MUST present the access token to the EHR-B FHIR server by issuing a [FHIR API call](http://www.hl7.org/fhir/http.html) to the FHIR endpoint on EHR-B's resource server. The request MUST include an `Authorization` header that MUST identify the `access_token` as a "Bearer" token:
 
 ```
     Authorization: Bearer [access_token]
@@ -313,12 +287,8 @@ Authorization: Bearer i8hweunweunweofiwweoijewiwe
   "birthTime": ...
 }
 ```
-
-EHR-B's FHIR resource server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
-
+ 
 Upon receipt of the access token, the EHR-B resource server MUST validate the digital signature and ensure that the token has not expired.  The EHR-B resource server MUST reject expired access tokens, and access tokens with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
-
-The EHR-B resource server MUST validate that the `iss` parameter (token issuer) matches the URL of an EHR-B authorization server, and that the presenter of the token matches either the `azp` parameter (client_id of EHR-A authorization server to whom the token was issued) or the `sub` parameter (`requesting_practitioner.id`).   The EHR-B resource server MAY use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect an attempts to replay an access token.  The EHR-B resource server SHOULD reject access tokens that have been previously processed and those received outside the time window within which they remain valid. 
 
 If the EHR-B resource server rejects a token for any reason, it MUST return a message to the EHR-A authorization server indicating the reason for rejection.  The message MUST NOT disclose any protected health information.  
 
