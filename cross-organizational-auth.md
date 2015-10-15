@@ -253,21 +253,17 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 #### 4.5.5 OAuth 2.0 Bearer Access Token
 
-The EHR-B authorization server SHALL return either a digitally signed access token as defined in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750), or a message indicating that the authorization request has been denied.  The access token (a string of characters) is essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
+The EHR-B authorization server SHALL return either an access token as defined in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750), or a message indicating that the authorization request has been denied.  The access token (a string of characters) is essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
 
 EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
-Access tokens SHOULD have a valid lifetime no greater than one hour.  
+Access tokens SHOULD have a valid lifetime no greater than one hour.  Depending upon organizational policy, access tokens MAY BE digitally signed by the EHR-B authorization server as specified in  [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature.
 
 Refresh tokens are not supported in this profile.  
 
 #### 4.5.6 FHIR Resource Retrieval
 
-EHR-A SHOULD use the "Authorization Request Header Field with the "bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750) to present the access token to the EHR-B FHIR Resource Server.  The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
-
-Authorized requests MUST BE made over TLS, and EHR-A MUST authenticate the EHR-B FHIR Server as part of the TLS set-up. The EHR-B FHIR server MAY require that EHR-A authenticate itself as well.  
-
-EHR-A MUST present the access token to the EHR-B FHIR server by issuing a [FHIR API call](http://www.hl7.org/fhir/http.html) to the FHIR endpoint on EHR-B's resource server. The request MUST include an `Authorization` header that MUST identify the `access_token` as a "Bearer" token:
+EHR-A SHOULD present the access token to the EHR-B FHIR server by issuing a [FHIR API call](http://www.hl7.org/fhir/http.html) to the FHIR endpoint on EHR-B's resource server. The request MUST use the Authorization Request Header Field with the "bearer" HTTP authorization scheme as defined in [RFC6750](http://tools.ietf.org/html/rfc6750) to present the access token to the EHR-B FHIR Resource Server.  The  `authorization` header MUST identify the `access_token` as a "bearer" token:
 
 ```
     Authorization: Bearer [access_token]
@@ -287,8 +283,12 @@ Authorization: Bearer i8hweunweunweofiwweoijewiwe
   "birthTime": ...
 }
 ```
- 
-Upon receipt of the access token, the EHR-B resource server MUST validate the digital signature and ensure that the token has not expired.  The EHR-B resource server MUST reject expired access tokens, and access tokens with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+
+The EHR-B FHIR resource server MUST support bearer tokens passed in the Authentication Request Header Field as defined by [RFC6750](http://tools.ietf.org/html/rfc6750). The EHR-B FHIR server MAY support the Form-Encoded Body Parameter or URI Query Parameter methods defined in [RFC6750](http://tools.ietf.org/html/rfc6750).  
+
+Authorized requests MUST BE made over TLS, and EHR-A MUST authenticate the EHR-B FHIR Server as part of the TLS set-up. The EHR-B FHIR server MAY require that EHR-A authenticate itself as well.  
+
+If the access token is encrypted, the EHR-B resource server MUST validate the digital signature and ensure that the token has not expired.  The EHR-B resource server MUST reject expired access tokens, and access tokens signed with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
 If the EHR-B resource server rejects a token for any reason, it MUST return a message to the EHR-A authorization server indicating the reason for rejection.  The message MUST NOT disclose any protected health information.  
 
