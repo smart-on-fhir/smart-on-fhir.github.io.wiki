@@ -142,6 +142,24 @@ The conformance statement MUST identify the following OAuth 2.0 endpoints:
 * `token_endpoint`: The fully qualified URI of the server’s token endpoint 
 * `jwks_uri`: The fully qualified URI of the server’s public key in JSON Web Key Set (JWKS) format
 
+Example conformance statement:
+```
+{
+  "resourceType": "Conformance", 
+...
+  "rest": [{
+   ...
+      "security": {
+        "extension": [{
+          "url": "http://fhir-registry.smarthealthit.org/StructureDefinition/oauth-uris",
+          "extension": [{
+            "url": "token",
+            "valueUri": "https://my-server.org/token"
+          }]
+        }],
+      ...
+```
+
 #### 4.5.3 Authorization Token
 
 The authorization request SHALL BE a JWT, as defined in [RFC7519](https://tools.ietf.org/html/rfc7519) and SHALL contain the details the EHR-B authorization server will need to know in order to mediate the request for access to a FHIR resource.  The HTTP parameters for transporting the authorization JWT from the EHR-A authorization server to the EHR-B authorization server's token endpoint SHALL BE as defined in The OAuth Assertion Framework [RFC7521](https://tools.ietf.org/html/rfc7521), with the following specific parameter values and encodings (as shown in the sequence diagram above):
@@ -257,7 +275,9 @@ The EHR-B authorization server SHALL return either an access token as defined in
 
 EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
-Access tokens SHOULD have a valid lifetime no greater than one hour.  Depending upon organizational policy, access tokens MAY BE digitally signed by the EHR-B authorization server as specified in  [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature.
+Access tokens SHOULD have a valid lifetime no greater than one hour.  
+
+A large range of threats to bearer tokens can be mitigated by digitally signing the token as specified in  [RFC7515](https://tools.ietf.org/html/rfc7515) or by using a Message Authentication Code (MAC) instead.  Alternatively, a bearer token can contain a reference to authorization information, rather than encoding the information directly into the token itself.  To be effective, such references must be infeasible for an attacker to guess.  Using a reference may require an extra interaction between the resource server and the the authorization server; the mechanics of such an interaction are not defined by this specification. 
 
 Refresh tokens are not supported in this profile.  
 
@@ -288,7 +308,7 @@ The EHR-B FHIR resource server MUST support bearer tokens passed in the Authenti
 
 Authorized requests MUST BE made over TLS, and EHR-A MUST authenticate the EHR-B FHIR Server as part of the TLS set-up. The EHR-B FHIR server MAY require that EHR-A authenticate itself as well.  
 
-If the access token is encrypted, the EHR-B resource server MUST validate the digital signature and ensure that the token has not expired.  The EHR-B resource server MUST reject expired access tokens, and access tokens signed with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
+The EHR-B FHIR Resource Server MUST ensure that the token has not expired and MUST reject expired access tokens.  If the access token is signed, the EHR-B resource server MUST validate the digital signature and MUST reject access tokens signed with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
 If the EHR-B resource server rejects a token for any reason, it MUST return a message to the EHR-A authorization server indicating the reason for rejection.  The message MUST NOT disclose any protected health information.  
 
