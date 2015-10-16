@@ -140,7 +140,6 @@ The EHR-B authorization server MUST publish a conformance statement as defined i
 The conformance statement MUST identify the following OAuth 2.0 endpoints:
 * `issuer`: The fully qualified issuer URI of the server
 * `token_endpoint`: The fully qualified URI of the server’s token endpoint 
-* `jwks_uri`: The fully qualified URI of the server’s public key in JSON Web Key Set (JWKS) format
 
 Example conformance statement:
 ```
