@@ -270,11 +270,22 @@ iat | OPTIONAL | The UTC time the JWT was created by EHR-A.
 
 #### 4.5.5 OAuth 2.0 Bearer Access Token
 
-The EHR-B authorization server SHALL return either an access token as defined in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750), or a message indicating that the authorization request has been denied.  The access token (a string of characters) is essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
+The EHR-B authorization server SHALL return either a JSON structure that includes an access token, as defined in [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750), or a message indicating that the authorization request has been denied.  
+
+The JSON structure includes the following parameters:
+
+| Parameter | Priority |  Description |
+|--------|--------|--------|
+access_token | REQUIRED | The access token issued by the EHR-B authorization server
+token_type | REQUIRED | Fixed value: Bearer
+expires_in | RECOMMENDED | Lifetime in seconds of the access token, after which the token SHALL NOT be accepted by the resource server
+scope | REQUIRED | Scope of access authorized. Note that this can be different from the scope requested by EHR-A.
+
+The parameters are included in the entity-body of the HTTP response, as described in section 5.1 of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750).  The access token is  essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
 
 EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
-Access tokens SHOULD have a valid lifetime no greater than one hour.  
+Establishing the lifetime of the access token is the responsibility of the EHR-B authorization server, but as a guideline, cross-organizational access tokens SHOULD have a valid lifetime no greater than one hour.  
 
 A large range of threats to bearer tokens can be mitigated by digitally signing the token as specified in  [RFC7515](https://tools.ietf.org/html/rfc7515) or by using a Message Authentication Code (MAC) instead.  Alternatively, a bearer token can contain a reference to authorization information, rather than encoding the information directly into the token itself.  To be effective, such references must be infeasible for an attacker to guess.  Using a reference may require an extra interaction between the resource server and the authorization server; the mechanics of such an interaction are not defined by this specification. 
 
