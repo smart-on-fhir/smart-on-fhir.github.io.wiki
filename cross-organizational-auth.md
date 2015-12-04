@@ -194,7 +194,7 @@ reason_for_request | REQUIRED | Purpose for which access is being requested
 exp|REQUIRED|Expiration time integer after which this authorization JWT MUST be considered invalid; expressed in seconds since the "Epoch" (1970-01-01T00:00:00Z UTC). This time MUST be no more than five minutes in the future.
 kid | REQUIRED | Key id of the encryption key used to digitally sign this token
 jti|REQUIRED|A nonce string value that uniquely identifies this authorization JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
-iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
+iat | REQUIRED | The UTC time the JWT was created by EHR-A. 
 
 ##### Example
 
@@ -253,7 +253,7 @@ The authorization JWT MUST be digitally signed by the EHR-A authorization server
 
 Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
-The EHR-B authorization server MAY use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect any attempts to replay authorization JWTs.  The EHR-B authorization server SHOULD reject authorization requests that have been previously processed and those received outside the time window within which they remain valid.  
+The EHR-B authorization server MUST use a combination of the JWT ID (`jti`) and the issuance and expiration parameters (`iat` and `exp` respectively) to detect any attempts to replay authorization JWTs.  The EHR-B authorization server SHOULD reject authorization requests that have been previously processed and those received outside the time window within which they remain valid.  
 
 The authentication JWT SHALL contain the following claims. Note the similarity to claims in the authorization JWT, **except that `sub` here represents EHR A's `client_id` -- not the user on whose behalf the request is being made.**
 
@@ -266,7 +266,7 @@ aud|REQUIRED |EHR-B authorization server's `token_URL` (the same URL to which th
 expires_in |REQUIRED|The expiration time (integer number of seconds since from 1970-01-01T00:00:00Z UTC), after which this authentication JWT MUST BE considered invalid.  This time MUST BE no more than five minutes in the future
 jti|REQUIRED|A nonce string value that uniquely identifies this authentication JWT.  MUST have at least 128 bits of entropy and MUST NOT be reused in another token.  EHR-B MUST check for reuse of `jti` values and MUST reject all tokens issued with duplicate `jti` values.  
 kid | REQUIRED | `Key_id` of the keypair used to digitally sign this token 
-iat | OPTIONAL | The UTC time the JWT was created by EHR-A. 
+iat | REQUIRED | The UTC time the JWT was created by EHR-A. 
 
 #### 4.5.5 OAuth 2.0 Bearer Access Token
 
