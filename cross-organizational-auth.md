@@ -133,7 +133,7 @@ The EHR-A authorization server SHALL have been issued a public/private key pair 
 
 #### 4.5.2 Servers  
 
-OAuth 2.0 authorization and resource servers MUST conform to applicable recommendations found in the Security Considerations sections of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6819](https://tools.ietf.org/html/rfc6819).  EHR-B servers MUST protect all communications to and from their OAuth endpoints using TLS as specified in [RFC5246](https://tools.ietf.org/html/rfc5246).  Minimally, the EHR-B servers MUST authenticate themselves to the requester (EHR-A).  Authentication of the EHR-A TLS endpoint is OPTIONAL, depending upon the policy enforced by EHR-B.   
+OAuth 2.0 authorization and resource servers MUST conform to applicable recommendations found in the Security Considerations sections of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6819](https://tools.ietf.org/html/rfc6819).  EHR-B servers (authorization servers and FHIR resource servers) MUST protect all communications to and from their OAuth endpoints using TLS as specified in [RFC5246](https://tools.ietf.org/html/rfc5246).  Minimally, the EHR-B servers MUST authenticate themselves to the requester (EHR-A).  Authentication of the EHR-A TLS endpoint is OPTIONAL, depending upon the policy enforced by EHR-B.   
 
 The EHR-B authorization server MUST publish a conformance statement as defined in the [FHIR resource conformance specification](https://www.hl7.org/fhir/conformance.html).   The conformance statement describes the features implemented in the server, and the rules with which an application needs to conform. 
 
@@ -186,7 +186,7 @@ The authorization JWT SHALL contain claims relating to the resource being reques
 iss |REQUIRED | Requesting EHR's issuer URI.
 sub |REQUIRED | EHR-A's id for the user on whose behalf this request is being made. Matches `requesting_practitioner.id`
 acr | REQUIRED | Level of assurance of the requesting user's identity (e.g. NIST level 0-4, as defined in [NIST SP 800-63-2](http://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-63-2.pdf))
-aud|REQUIRED| EHR-B authorization server's "token URL" (the URL to which this authorization JWT will be posted)
+aud|REQUIRED| EHR-B authorization server's `token_URL` (the URL to which this authorization JWT will be posted)
 requested_record | REQUIRED | The FHIR patient resource being requested
 requested_scopes | REQUIRED | Patient data being requested
 requesting_practitioner | REQUIRED | FHIR practitioner resource making the request
