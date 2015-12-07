@@ -281,7 +281,7 @@ token_type | REQUIRED | Fixed value: Bearer
 expires_in | RECOMMENDED | Lifetime in seconds of the access token, after which the token SHALL NOT be accepted by the resource server
 scope | REQUIRED | Scope of access authorized. Note that this can be different from the scope requested by EHR-A.
 
-The parameters are included in the entity-body of the HTTP response, as described in section 5.1 of [RFC6749](https://tools.ietf.org/html/rfc6749) and [RFC6750](http://tools.ietf.org/html/rfc6750).  The access token is  essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
+The parameters are included in the entity-body of the HTTP response, as described in section 5.1 of [RFC6749](https://tools.ietf.org/html/rfc6749) and section 5.2 of [RFC6750](http://tools.ietf.org/html/rfc6750).  The access token is  essentially a private message that EHR-B's authorization server passes to EHR-B's FHIR Resource Server, telling the FHIR server that the "message bearer" has been authorized to access the specified resources.  Defining the format and content of the access token is left up to EHR-B.      
 
 EHR-B authorization server's response MUST include the HTTP "Cache-Control" response header field with a value of "no-store," as well as the "Pragma" response header field with a value of "no-cache."  EHR-A MUST protect the integrity and sensitivity of the access token at the TLS endpoint, and assure that it is accessible only as authorized.  
 
