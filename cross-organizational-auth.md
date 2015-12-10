@@ -249,7 +249,7 @@ The authentication JWT SHALL BE a JWT as defined in [RFC7519](https://tools.ietf
 * The value of the `client_assertion_type` is "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
 * The value of the `client-assertion` parameter MUST contain a single signed authentication JWT
 
-The authorization JWT MUST be digitally signed by the EHR-A authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
+The authentication JWT MUST be digitally signed by the EHR-A authorization server as specified in [RFC7515](https://tools.ietf.org/html/rfc7515), JSON Web Signature, using the private key counterpart to the public key registered with EHR-B.  The EHR-B authorization server MUST support the RS256 signature method and MAY use other asymmetric signature methods listed in [JSON Web Algorithms (JWA): draft-ietf-jose-json-web-algorithms-14](https://tools.ietf.org/html/draft-ietf-jose-json-web-algorithms-14).  
 
 Upon receipt, the EHR-B authorization server MUST validate the digital signature and MUST reject authorization JWTs with an invalid digital signature.  The algorithm used to validate the signature, and the mechanism for designating the secret used to generate the signature, are outside the scope of this specification. 
 
