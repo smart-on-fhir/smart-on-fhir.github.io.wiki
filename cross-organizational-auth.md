@@ -85,9 +85,9 @@ Token endpoint | The EHR-B authorization server endpoint to which EHR-A submits 
 
 ### 4.3 Actors and Transactions
 
-![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQVxuQXV0aHogU2VydmVyIC0-IEVIUi1CAAkOOiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eSBhbmQgcmVxdWVzdFxuYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdIABmBQBFDwBjCABzDzogW0dyYW50IE9BdXRoIABKCWtlbl0AgRMfAHAFAD0JUHJlc2VudAAvEwAdDgBuGlJldHVybgCBPQ8KCiA&s=default)
+![seq diagram](http://www.websequencediagrams.com/cgi-bin/cdraw?lz=I0VIUjJFSFJfQWN0b3JzVjMKCkVIUi1BIC0-IEVIUi1COiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eSBhbmQgcmVxdWVzdFxuYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdIABKBUIARwhBOiBbTWVkaWF0ZQA0CDtcbmdyYW50IE9BdXRoIABACWtlbl0AexFbUHJlc2VudAAUEwBXDVJldHVybgB9DwoKIA&s=default&h=sll1wWLc6wRaKZZg)
 
-[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQWN0b3JzCgpFSFItQVxuQXV0aHogU2VydmVyIC0-IEVIUi1CAAkOOiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eSBhbmQgcmVxdWVzdFxuYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdIABmBQBFDwBjCABzDzogW0dyYW50IE9BdXRoIABKCWtlbl0AgRMfAHAFAD0JUHJlc2VudAAvEwAdDgBuGlJldHVybgCBPQ8KCiA&s=default)
+[edit](http://www.websequencediagrams.com/?lz=I0VIUjJFSFJfQWN0b3JzVjMKCkVIUi1BIC0-IEVIUi1COiAgW0F1dGhlbnRpY2F0ZSBpZGVudGl0eSBhbmQgcmVxdWVzdFxuYWNjZXNzIHRvIEZISVIgcmVzb3VyY2VdIABKBUIARwhBOiBbTWVkaWF0ZQA0CDtcbmdyYW50IE9BdXRoIABACWtlbl0AexFbUHJlc2VudAAUEwBXDVJldHVybgB9DwoKIA&s=default&h=sll1wWLc6wRaKZZg)
 
 ### 4.4 Sequence Diagram 
 
@@ -111,9 +111,9 @@ Note that prior to the start of this sequence, an end-user of an EHR-A clinical 
 
 6.  If the requested access is allowed, EHR-B's authorization server generates an OAuth 2.0 bearer access token specifying the access authorized (which may be different from that requested).  
 
-7. EHR-B returns the access token to EHR-A. 
+7. EHR-B's authorization server returns the access token to EHR-A. (Note that at this point, the EHR-A authorization server may transfer the token to the EHR-A application that requested the resource.  Internal policy and workflow are outside the scope of this specification.)  
 
-8. EHR-A presents the access token to EHR-B's FHIR resource server.
+8. EHR-A presents the access token to EHR-B's FHIR resource server.  
 
 9.  EHR-B's FHIR server validates the access token and assures that it authorizes access to the resource being requested.
 
