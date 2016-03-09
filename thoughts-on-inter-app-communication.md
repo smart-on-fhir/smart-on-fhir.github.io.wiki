@@ -1,5 +1,7 @@
 ## How do apps communicate with the EHR's UX and each other?
 
+**Note: I think we should rewrite these to avoid requiring apps to pull in JS from the EHR **
+
 For apps that run embedded inside the EHR, there are some key use cases SMART doesn't address today:
 
 1. Learning about change of context, or system shutdown. Apps should have a way to learn when they are about to be closed, (e.g. when patient context changes), so they can have an opportunity to save any unfinished business.
