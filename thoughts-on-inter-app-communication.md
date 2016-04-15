@@ -18,21 +18,17 @@ We publish a client-side "message bus" library that implements a simple messagin
 
 #### Subscribe to messages to the message bus
 
+This function API the app to subscribe to messaging events from the EHR that match a hierarchical topic. Topics consist of a `.`-separated path, and subscriptions match based on exact path or `*` wildcard segments.
+
+When a new message arrives with a matching topic, the registered callback is invoked with a single argument (the relevant data).
 ```js
+
+var topic = "context.*";
+
 SMART
   .messageBus
   .subscribe(topic, onTopic)
   .catch(failedSubscription)
-```
-
-This function allows the app to subscribe to messaging event from the EHR. When a new message arrives with a matching topic, the registered callback is invoked with a single argument (the relevant data).
-
-A client can unsubscribe via:
-
-```js
-SMART
-  .messageBus
-  .unsubscribe(topic, onTopic)
 ```
 
 Where `onTopic` is a function like:
@@ -42,6 +38,15 @@ function onTopic(data){
   console.log("saw an event: ", topic, data);
 }
 ```
+
+A client can unsubscribe via:
+
+```js
+SMART
+  .messageBus
+  .unsubscribe(topic, onTopic)
+```
+
 
 #### Publish a message
 
