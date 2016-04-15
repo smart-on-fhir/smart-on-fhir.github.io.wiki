@@ -35,11 +35,21 @@ SMART
   .unsubscribe(topic, onTopic)
 ```
 
+Where `onTopic` is a function like:
+
+```js
+function onTopic(data){
+  console.log("saw an event: ", topic, data);
+}
+```
+
 #### Publish a message
 
+```js
 SMART
   .messageBus
   .publish(topic, data)
+```
 
 This function allows the app to publish messaging events to the EHR.
 
