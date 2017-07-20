@@ -68,7 +68,7 @@ Using a `postMessage`-based message bus allows flexible, standards-based integra
 
 2. Learning about ongoing events in the EHR. EHR publishes events on an ongoing basis such as topic of `navigation` with data of `{"from": "face-sheet", "to": "document-list"}`, or a topic of `prescription.new` with data of `{"resourceType": "MedicationPrescription", ...}`. Unless these events and navigation points are substantially standardized, this may have little value.
 
-3. Coordinating with other apps. In this case, totally ad-hoc events, published by a given app and subscribed from others, might be useful in their own right. Even if they weren't standardized in any why.
+3. Coordinating with other apps. In this case, totally ad-hoc events, published by a given app and subscribed from others, might be useful in their own right. Even if they weren't standardized in any why.  There is value in standardizing a mechanism to pass SMART context information (IE patient and provider information as well as the id_token and access_token) between SoF applications.  There could be a situation where developers build small SoF applications that can support being launched to directly, as well as embedded in a parent application.  Things like risk score calculators could be such a use case case.
 
 4. Allowing an app to communicate UX-relevant results back to the EHR.
 
