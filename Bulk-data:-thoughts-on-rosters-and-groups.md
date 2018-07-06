@@ -32,6 +32,7 @@ After posting an initial definition or an update, the client can `GET` the Group
 In use cases where the server maintains a roster of patients associated with a given practitioner or organization. To accomplish this, we can define a new operation like:
 
 `GET /Practitioner/:id/$roster`
+
 `GET /Organization/:id/$roster`
 
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
