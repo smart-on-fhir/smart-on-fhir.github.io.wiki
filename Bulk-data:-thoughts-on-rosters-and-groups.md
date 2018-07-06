@@ -35,3 +35,5 @@ In use cases where the server maintains a roster of patients associated with a g
 `GET /Organization/:id/$roster`
 
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
+
+*Open questions*: Can we get away without defining a new operation? Is List more appropriate than Group? (I couldn't find a better alternative to creating this operation, but it feels awkward.)
