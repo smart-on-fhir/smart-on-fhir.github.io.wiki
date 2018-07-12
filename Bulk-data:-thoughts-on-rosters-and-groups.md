@@ -27,13 +27,13 @@ See definitions for `POST` above.
 
 After posting an initial definition or an update, the client can `GET` the Group to determine its current members as known to the server. In the `GET` response, all references should be conveyed with server-specific resource ids. In other words, the Group is returned to the client once all matching/reconciling has been completed.
 
-## 2. How to determine the roster of patients associated with a particular provider (i.e., "a roster")
+## 2. How to determine the roster of patients associated with a particular provider or org (i.e., "a roster")
 
 In use cases where the server maintains a roster of patients associated with a given practitioner or organization. To accomplish this, we can define a new operation like:
 
-`GET /Practitioner/:id/$roster`
 
 `GET /Organization/:id/$roster`
+`GET /Practitioner/:id/$roster`
 
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
 
