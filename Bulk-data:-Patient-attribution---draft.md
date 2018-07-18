@@ -1,8 +1,8 @@
 As work on https://github.com/smart-on-fhir/fhir-bulk-data-docs proceeds, we're making progress toward a standards-based way to export data for groups of patients, all at once. The Bulk Data specification leaves some important things out of scope -- especially things that are important for shared risk agreements. As part of these agreements, providers receive three critical types of data:
 
-1. Patient attribution defines the patients for which the organization is responsible.
-2. Paid claims describe the attributed patient's utilization of healthcare. 
-3. Quality measures are the shared understanding of metrics defined in the shared risk contract.
+1. *Patient attribution* defines the patients for which the organization is responsible.
+2. *Paid claims* describe the attributed patients' utilization of healthcare. 
+3. *Quality measures* are the shared understanding of metrics defined in the shared risk contract.
 
 ## Patient attribution
 A health plan determines the patients that are attributed to a specific provider and communicates the patient's identity through demographics, one or more payer-defined member ids, dates of attribution start and end dates, dates of coverage and the responsible organization and/or individual. Typically, the availability of the data is specified as part of the shared risk contract and is monthly or quarterly.
@@ -48,8 +48,8 @@ A health plan determines the patients that are attributed to a specific provider
 }
 ```
 
-### Client exports Group specified by Contract
-`\Group/goodhealthroster\$export?_since=2018050101`
+### Client exports data for the Group specified in `Contract.topic`
+`/Group/goodhealthroster/$export?_since=2018050101`
 
 Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. Specifically:
 
