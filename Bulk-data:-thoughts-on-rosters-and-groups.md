@@ -28,14 +28,69 @@ See definitions for `POST` above.
 
 After posting an initial definition or an update, the client can `GET` the Group to determine its current members as known to the server. In the `GET` response, all references should be conveyed with server-specific resource ids. In other words, the Group is returned to the client once all matching/reconciling has been completed.
 
-## 2. How to determine the roster of patients associated with a particular provider or org (i.e., "a roster")
+## 2. How to determine the roster of patients attributed to a particular provider or org (i.e., "a roster")
+
+The Bulk Data specification leaves some important things out of scope -- especially things that are important for shared risk agreements. As part of these agreements, providers receive three critical types of data:
+
+1. *Patient attribution* defines the patients for which the organization is responsible.
+2. *Paid claims* describe the attributed patients' utilization of healthcare. 
+3. *Quality measures* are the shared understanding of metrics defined in the shared risk contract.
 
 In use cases where the server maintains a roster of patients associated with a given practitioner or organization. To accomplish this, we can define a new operation like:
 
+A health plan determines the patients that are attributed to a specific provider and communicates the patient's identity through demographics, one or more payer-defined member ids, dates of attribution start and end dates, dates of coverage and the responsible organization and/or individual. Typically, the availability of the data is specified as part of the shared risk contract and is monthly or quarterly.
 
-`GET /Organization/:id/$roster`
-`GET /Practitioner/:id/$roster`
+### Client determines Organization by querying Payer FHIR server
+`/Organization?id=<TIN or NPI>`
 
+
+```
+{
+  "resourceType": "Organization",
+  "id": "goodhealth-7xtebfkae",
+  "identifier": [
+    {
+      "system": "2.16.840.1.113883.4.4",
+      "value": "taxid-123"
+    }
+  ],
+  "name": "Good Health Clinic"
+}
+```
+
+
+
+    GET /Group?characteristic-code=attributed-to&characteristic-reference=<Organization FHIR id>
+
+```
+{
+  "resourceType": "Group",
+  "id": "g171622"
+  "characteristic" [{
+    "code": {
+      "coding": [{
+        "code": "attributed-to"
+      }]
+    },
+    "valueReference": {
+      "reference": "Organization/goodhealth-7xtebfkae"
+    }
+  }]
+}
+```
+
+Using a `Group.id` from a matching group, a client can kick off an export.
+
+### Client exports data for the Group specified in `Contract.topic`
+`/Group/goodhealthroster/$export?_since=2018-07-01T00:00:00Z`
+
+Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. Specifically:
+
+#### Patient
+A file of Patient resources contain the attributed patients' demographics and any known mrns.
+
+#### Coverage
+A file of Coverage resources contain the attributes patients' payer member identifiers, dates of coverage, etc.
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
 
 *Open questions*: Can we get away without defining a new operation? Is List more appropriate than Group? (I couldn't find a better alternative to creating this operation, but it feels awkward.)
