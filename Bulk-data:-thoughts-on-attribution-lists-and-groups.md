@@ -15,7 +15,7 @@ For a financial system to construct a targeted `$export` query, there needs to b
 | `Group.actual`|`true`|this is a specific group of real individuals|
 | `Group.active`|`true`|this is a group for active use|
 |`Group.member[].entity`|reference to a `Patient` resource.| If the client knows the server-specific FHIR resource ID for the relevant patients, these references can be direct, as in `{"reference": "Patient/123"}`. However, a very common scenario will be an external client that knows some information about the patient (e.g., an insurance identifier, an MRN, and a set of demographics) without knowing a server-specific FHIR resource id). In this case, the client can create a relative reference to a contained resource, as in `{"reference": "#contained-patient-001}`, with all of the relevant details conveyed in `Group.contained[].|
-|`Group.characteristic.value`|reference to an `Organization` or `Practitioner`|This characteristic defines the Organization or Practitioner to whom the patient is attributed and is used as a serch parameter to find the right Group by a FHIR client.|
+|`Group.characteristic.value`|reference to an `Organization` or `Practitioner`|This characteristic defines the Organization or Practitioner to whom the patient is attributed and is used as a search parameter to find the right Group by a FHIR client.|
 
 *Note*: This approach does not attempt to solve the general problem of patient matching. In the case where a client does not know the server-specific resource id for a patient, the client should follow best practices in conveying data to support a patient matching algorithm on the server side.  For example: when conveying Patient demographics and identifiers using `Group.contained[]`, a client should put emphasis on shared identifiers like an insurance number and medical record number. Sensitive general-purpose identifiers like social security numbers should be omitted. Demographics such as name and zip code should be included when available to support matching and confirmation of correctness on the sever side.
 
@@ -36,13 +36,12 @@ The Bulk Data specification leaves some important things out of scope -- especia
 2. *Paid claims* describe the attributed patients' utilization of healthcare. 
 3. *Quality measures* are the shared understanding of metrics defined in the shared risk contract.
 
-In use cases where the server maintains an attribution list of patients associated with a given practitioner or organization. To accomplish this, we can define a new operation like:
-
 A health plan determines the patients that are attributed to a specific provider and communicates the patient's identity through demographics, one or more payer-defined member ids, dates of attribution start and end dates, dates of coverage and the responsible organization and/or individual. Typically, the availability of the data is specified as part of the shared risk contract and is monthly or quarterly.
+
+When the server maintains an attribution list of patients associated with a given practitioner or organization, a client can access this list by:
 
 ### Client determines Organization by querying Payer FHIR server
 `/Organization?id=<TIN or NPI>`
-
 
 ```
 {
@@ -61,6 +60,10 @@ A health plan determines the patients that are attributed to a specific provider
 Client searches for the Group attributed to this Organization:
 
     GET /Group?characteristic-code=attributed-to&characteristic-reference=<Organization FHIR id>
+
+Or alternatively, client searches for a Group attributed to an individual Practitioner:
+
+    GET /Group?characteristic-code=attributed-to&characteristic-reference=<Practitioner FHIR id>
 
 ```
 {
@@ -84,7 +87,7 @@ Using a `Group.id` from the matching group, a client can kick off an export.
 ### Client exports data for the Group
 `/Group/goodhealthroster/$export?_since=2018-07-01T00:00:00Z`
 
-Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. Specifically:
+Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. For example:
 
 #### Patient
 A file of Patient resources contain the attributed patients' demographics and any known mrns.
@@ -92,5 +95,3 @@ A file of Patient resources contain the attributed patients' demographics and an
 #### Coverage
 A file of Coverage resources contain the attributes patients' payer member identifiers, dates of coverage, etc.
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
-
-*Open questions*: Can we get away without defining a new operation? Is List more appropriate than Group? (I couldn't find a better alternative to creating this operation, but it feels awkward.)
