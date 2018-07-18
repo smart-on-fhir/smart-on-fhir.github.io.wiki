@@ -58,14 +58,14 @@ A health plan determines the patients that are attributed to a specific provider
 }
 ```
 
-
+Client searches for the Group attributed to this Organization:
 
     GET /Group?characteristic-code=attributed-to&characteristic-reference=<Organization FHIR id>
 
 ```
 {
   "resourceType": "Group",
-  "id": "g171622"
+  "id": "goodhealthroster"
   "characteristic" [{
     "code": {
       "coding": [{
@@ -79,9 +79,9 @@ A health plan determines the patients that are attributed to a specific provider
 }
 ```
 
-Using a `Group.id` from a matching group, a client can kick off an export.
+Using a `Group.id` from the matching group, a client can kick off an export.
 
-### Client exports data for the Group specified in `Contract.topic`
+### Client exports data for the Group
 `/Group/goodhealthroster/$export?_since=2018-07-01T00:00:00Z`
 
 Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. Specifically:
