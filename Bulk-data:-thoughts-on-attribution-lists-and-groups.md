@@ -1,11 +1,11 @@
 As work on https://github.com/smart-on-fhir/fhir-bulk-data-docs proceeds, we're making progress toward a standards-based way to export data for groups of patients, all at once. The Bulk Data specification leaves some important things out of scope -- especially things that are important for interactions between clinical and financial data systems. Two issues that it would be good to tackle alongside the bulk data specification
 
 1. How to create new `Group`s for use with Bulk Data's `$export` operation
-2. How to determine the roster of patients associated with a particular provider (i.e., "a roster")
+2. How to determine the attribution list of patients associated with a particular provider (i.e., "a roster")
 
 ##  How to create new `Group`s for use with Bulk Data's `$export` operation
 
-For a financial system to construct a targeted `$export` query, there needs to be some clear way to define a Group of patients whose data is to be exported. These groups could be established based on clinical indications, enrollment in a particular payment or disease management plan, assignment to a specific care manager, or other (more or less arbitrarily intricate) assignment logic. Thus, rather than trying to communicate a logical set of rules for group definition, we'll have more impact if we start by defining an "enumeration-based" way to define groups -- i.e. to have a client tell a server "here are all the patients who should be in a specific group," and provide a way to update this enumeration over time. As a quick sketch, we should be able to support a way for clients to create and maintain roster-based groups via:
+For a financial system to construct a targeted `$export` query, there needs to be some clear way to define a Group of patients whose data is to be exported. These groups could be established based on clinical indications, enrollment in a particular payment or disease management plan, assignment to a specific care manager, or other (more or less arbitrarily intricate) assignment logic. Thus, rather than trying to communicate a logical set of rules for group definition, we'll have more impact if we start by defining an "enumeration-based" way to define groups -- i.e. to have a client tell a server "here are all the patients who should be in a specific group," and provide a way to update this enumeration over time. As a quick sketch, we should be able to support a way for clients to create and maintain attribution-list groups via:
 
 ### Create Group via `POST /Group`
 
@@ -28,7 +28,7 @@ See definitions for `POST` above.
 
 After posting an initial definition or an update, the client can `GET` the Group to determine its current members as known to the server. In the `GET` response, all references should be conveyed with server-specific resource ids. In other words, the Group is returned to the client once all matching/reconciling has been completed.
 
-## 2. How to determine the roster of patients attributed to a particular provider or org (i.e., "a roster")
+## 2. How to determine the attribution list of patients attributed to a particular provider or org (i.e., "a roster")
 
 The Bulk Data specification leaves some important things out of scope -- especially things that are important for shared risk agreements. As part of these agreements, providers receive three critical types of data:
 
@@ -36,7 +36,7 @@ The Bulk Data specification leaves some important things out of scope -- especia
 2. *Paid claims* describe the attributed patients' utilization of healthcare. 
 3. *Quality measures* are the shared understanding of metrics defined in the shared risk contract.
 
-In use cases where the server maintains a roster of patients associated with a given practitioner or organization. To accomplish this, we can define a new operation like:
+In use cases where the server maintains an attribution list of patients associated with a given practitioner or organization. To accomplish this, we can define a new operation like:
 
 A health plan determines the patients that are attributed to a specific provider and communicates the patient's identity through demographics, one or more payer-defined member ids, dates of attribution start and end dates, dates of coverage and the responsible organization and/or individual. Typically, the availability of the data is specified as part of the shared risk contract and is monthly or quarterly.
 
