@@ -49,7 +49,7 @@ A health plan determines the patients that are attributed to a specific provider
 ```
 
 ### Client exports data for the Group specified in `Contract.topic`
-`/Group/goodhealthroster/$export?_since=2018050101`
+`/Group/goodhealthroster/$export?_since=2018-07-01T00:00:00Z`
 
 Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. Specifically:
 
