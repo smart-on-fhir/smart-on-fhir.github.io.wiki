@@ -88,7 +88,7 @@ Using a `Group.id` from the matching group, a client can kick off an export.
 ### Client exports data for the Group
 `/Group/goodhealthroster/$export?_since=2018-07-01T00:00:00Z`
 
-Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. For example:
+Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. For example if the client issues a request with `&_type=Patient,Coverage`, the returned results would include:
 
 #### Patient
 A file of Patient resources contain the attributed patients' demographics and any known mrns.
