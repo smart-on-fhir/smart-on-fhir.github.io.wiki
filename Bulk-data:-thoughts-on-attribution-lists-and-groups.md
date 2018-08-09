@@ -15,7 +15,8 @@ For a financial system to construct a targeted `$export` query, there needs to b
 | `Group.actual`|`true`|this is a specific group of real individuals|
 | `Group.active`|`true`|this is a group for active use|
 |`Group.member[].entity`|reference to a `Patient` resource.| If the client knows the server-specific FHIR resource ID for the relevant patients, these references can be direct, as in `{"reference": "Patient/123"}`. However, a very common scenario will be an external client that knows some information about the patient (e.g., an insurance identifier, an MRN, and a set of demographics) without knowing a server-specific FHIR resource id). In this case, the client can create a relative reference to a contained resource, as in `{"reference": "#contained-patient-001}`, with all of the relevant details conveyed in `Group.contained[].|
-|`Group.characteristic.value`|reference to an `Organization` or `Practitioner`|This characteristic defines the Organization or Practitioner to whom the patient is attributed and is used as a search parameter to find the right Group by a FHIR client.|
+|`Group.characteristic.code`|--|For attribution groups, the fixed Coding.value of `attributed-to` is used (Coding.system: TBD).|
+|`Group.characteristic.value`|reference to an `Organization` or `Practitioner`|For attribution groups, this defines the Organization or Practitioner to whom the patient is attributed. It is used as a search parameter to find the right Group by a FHIR client.|
 
 *Note*: This approach does not attempt to solve the general problem of patient matching. In the case where a client does not know the server-specific resource id for a patient, the client should follow best practices in conveying data to support a patient matching algorithm on the server side.  For example: when conveying Patient demographics and identifiers using `Group.contained[]`, a client should put emphasis on shared identifiers like an insurance number and medical record number. Sensitive general-purpose identifiers like social security numbers should be omitted. Demographics such as name and zip code should be included when available to support matching and confirmation of correctness on the sever side.
 
@@ -59,11 +60,11 @@ When the server maintains an attribution list of patients associated with a give
 
 Client searches for the Group attributed to this Organization:
 
-    GET /Group?characteristic-code=attributed-to&characteristic-reference=<Organization FHIR id>
+    GET /Group?characteristic=attributed-to&characteristic-reference=<Organization FHIR id>
 
 Or alternatively, client searches for a Group attributed to an individual Practitioner:
 
-    GET /Group?characteristic-code=attributed-to&characteristic-reference=<Practitioner FHIR id>
+    GET /Group?characteristic=attributed-to&characteristic-reference=<Practitioner FHIR id>
 
 ```
 {
