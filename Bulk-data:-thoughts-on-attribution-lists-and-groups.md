@@ -96,3 +96,5 @@ A file of Patient resources contain the attributed patients' demographics and an
 #### Coverage
 A file of Coverage resources contain the attributes patients' payer member identifiers, dates of coverage, etc.
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
+
+TODO: which properties of `Coverage` to use? At least include `Coverage.class.value` which is where the plan number goes.
