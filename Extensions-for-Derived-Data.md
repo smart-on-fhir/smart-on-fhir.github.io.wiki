@@ -1,10 +1,10 @@
 # Background
 Shared thoughts on how to represent resources that have been produced by things like NLP pipelines on free-text note (to extract, say, conditions), or OCR from a faxed note, or risk assessments derived from ML algorithms.
 
-# Extensions in use today
-For each extension include: source organization, the use case for which the extension or tag is employed, the implementation (e.g., extension or tag URI used, and where the tag or extension is allowed to appear including the resources or elements that can be annotated). If possible, please also include an example of its use.
+# Techniques in use today
+For each technique include: source organization, the use case for which the extension, tag, or provenance resource is employed, the implementation details (e.g., extension or tag URI used, and a description of which resources or elements can be annotated). If possible, please also include an example of its use.
 
-## Spontaneous Generation (Example)
+## Annotating resources that result from "Spontaneous Generation" (a silly example)
 *Source: Josh's imagination.*  
 
 *Use case*: This is a fake extension used for resources that occasionally [appear, fully-formed, out of the aether](https://en.wikipedia.org/wiki/Spontaneous_generation) that fills the interstices of our data ingestion pipelines.  
