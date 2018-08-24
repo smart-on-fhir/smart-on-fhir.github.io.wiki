@@ -36,3 +36,45 @@ For each technique include: source organization, the use case for which the exte
   }
 }
 ```
+
+## Provenance to show that one resource was derived from another
+*Source: [Ciitizen](https://www.ciitizen.com/).*   
+
+*Use case*: Show that one resource was derived computationally from another, without directly impacting the contents of either resource
+
+*Implementation*: When we create a derived resource, we also create a `Provenance` instance targeting the derived resource, with a pointer back to our own software (which performed the derivation) and the source resource(s) from which the derivation was performed.  
+
+*Example*: For example, to show that our FHIR extraction application used `DocumentReference/a` as an input to derive `DocumentReference/b` as an output:
+
+```
+{
+  "active": true,
+  "recorded": "2018-08-22T14:03:20.090Z",
+  "resourceType": "Provenance",
+  "agent": {
+    "whoUri": "http://api.ciitizen.com/fhir/extract-service",
+    "role": {
+      "coding": [
+        {
+          "system": "http://dicom.nema.org/resources/ontology/DCM",
+          "code": "110150",
+          "display": "Application"
+        }
+      ]
+    }
+  },
+  "target": [
+    {
+      "reference": "DocumentReference/b"
+    }
+  ],
+  "entity": [
+    {
+      "role": "derivation",
+      "whatReference": {
+        "reference": "DocumentReference/a"
+      }
+    }
+  ]
+}
+```
