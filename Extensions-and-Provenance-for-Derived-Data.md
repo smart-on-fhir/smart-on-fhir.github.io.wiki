@@ -47,10 +47,10 @@ For each technique include: source organization, the use case for which the exte
 ```
 
 
-## Silly example extension for resources that result from "Spontaneous Generation"
+## Silly example tag for resources that result from "Spontaneous Generation"
 *Source: Josh's imagination.*  
 
-*Use case*: This is a fake extension used for resources that occasionally [appear, fully-formed, out of the aether](https://en.wikipedia.org/wiki/Spontaneous_generation) that fills the interstices of our data ingestion pipelines.  
+*Use case*: This is a fake tag used for resources that occasionally [appear, fully-formed, out of the aether](https://en.wikipedia.org/wiki/Spontaneous_generation) that fills the interstices of our data ingestion pipelines.  
 
 *Implementation*: When we find resources like this, we tag them with `{"system": "https://fhir.example.org", "code": "spontaneously-generated"}`.  
 
