@@ -5,7 +5,8 @@ To support friction-less data exchange, health applications need a scalable way 
 There can be be many policies gating registration, including:
 
 1. Totally open registration
-2. Registration only for clients that have been endorsed of pre-approved
+2. Registration only for clients that have been endorsed or pre-approved
+3. Only allow registration when a valid Authorization header is provided
 
 And after completing registration, an app may still require authorization before it can access data. For example, patient-facing apps require authorization from a patient after registration and before retrieving data.
 
