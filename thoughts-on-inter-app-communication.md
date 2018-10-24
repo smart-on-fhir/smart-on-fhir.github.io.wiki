@@ -177,6 +177,19 @@ SMART messaging is not a context synchronization specification (see http://fhirc
 
 In deciding on `postMessage`, we considered several alternative techniques:
 
+
+### `window.postMessage` (<-- **selected option**)
+
+Details: Message channel abstraction built on `postMessage`; see proposal above.
+
+* **Pro**
+  * good for queries with async responses
+  * works for bidirectional messaging
+
+* **Con**
+  * web apps only (not native mobile)
+  * IE<=10 [may be broken](https://stackoverflow.com/questions/16226924/is-cross-origin-postmessage-broken-in-ie10) with apps in new tabs -- but iframed apps probably work fine
+
 ### Redirect to an "I'm done" URL. 
 
 Details: This is how the pre-1.0 CDS Hooks specification worked, and how the original sandbox worked
@@ -233,18 +246,6 @@ Details: This is similar to the standalone REST API endpoint option
   * EHR UI needs to understand inbound messages
   * Inconsistent/spotty browser support (?)
 
-
-### `window.postMessage` (**selected option**)
-
-Details: Message channel abstraction built on `postMessage`; see proposal above.
-
-* **Pro**
-  * good for queries with async responses
-  * works for bidirectional messaging
-
-* **Con**
-  * web apps only (not native mobile)
-  * IE<=10 [may be broken](https://stackoverflow.com/questions/16226924/is-cross-origin-postmessage-broken-in-ie10) with apps in new tabs -- but iframed apps probably work fine
 
 ### SignalR, socket.io
 
