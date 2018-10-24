@@ -1,103 +1,269 @@
-## How do apps communicate with the EHR's UX (and each other)?
+# Why
 
-For apps that run embedded inside the EHR, there are some key use cases SMART doesn't address today:
+Within an EHR, SMART apps can be launched automatically at specific points in the workflow, or on demand in response to a user interaction, including clicking on a suggestion from a CDS Hooks service. Once launched, a web app is typically embedded within a patient’s chart and communicates with the EHR via RESTful FHIR APIs. These RESTful APIs are great for CRUD operations on a database, but don’t enable tight workflow integration or access to draft FHIR resources that may only exist in memory on the EHR client.
 
-1. Learning about change of context, or system shutdown. Apps should have a way to learn when they are about to be closed, (e.g. when patient context changes), so they can have an opportunity to save any unfinished business.
+For these embedded apps, there are some key use cases that SMART and CDS Hooks don't address today:
 
-2. Learning about ongoing events in the EHR. Some apps that run in the context of an EHR session could benefit from knowing about the stream of events occurring in the frame around them (navigation to an e-prescribing page; creation of a new note; prescription of a new drug).
+* Communicate a decision made by the clinician within the SMART app, such as placing an order, annotating a procedure with a appropriateness score or radiation count, or adding a diagnosis or condition to the patient’s chart.
 
-3. Coordinating with other apps. When multiple apps are running simultaneously inside of the EHR, they might want to communicate with one another to help coordinate activity.
+* Interrogate the orders scratchpad / shopping cart, currently only known within the prescriber's EHR session.
 
-4. Allowing an app to communicate UX-relevant results back to the EHR, e.g. a decision-support recommendation, or an "I'm done signal". (Note that apps can communicate clinical data via the FHIR REST API — e.g. by `POST`ing a `CommunicationRequset` or a new clinical note.)
+* Allow an app to communicate UX-relevant results back to the EHR, for example, navigate to a native EHR activity, or an "I'm done signal".
 
----
+Additionally, there are interesting capabilities enabled by tighter integration, for example:
 
-## A *de minimus* approach
+* Make available text snippets for easy inclusion within a provider's note or the after visit summary.
 
-We publish a client-side "message bus" library that implements a simple messaging API. Under the hood it's powered by establishing a `window.postMessage` channel with `window.opener || window.parent` (though the publication channels could expand over time, if needed). 
+* Save an app specific session or state identifier to the EHR for later retrieval.
 
-#### Subscribe to messages to the message bus
+* Interact with the EHR’s FHIR server directly through this messaging channel (rather than through the REST API, thereby keeping the FHIR server off of the internet).
 
-This function API the app to subscribe to messaging events from the EHR that match a hierarchical topic. Topics consist of a `.`-separated path, and subscriptions match based on exact path or `*` wildcard segments.
+# SMART Messaging
 
-When a new message arrives with a matching topic, the registered callback is invoked with a single argument (the relevant data).
+SMART Messaging builds on HTML 5’s [Web Messaging](https://www.w3.org/TR/webmessaging), which allows web pages to communicate across domains. Javascript’s `window.postMessage` API passes `MessageEvent` objects between windows.
+
+A [`postMessage`-based messaging](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) allows flexible, standards-based integration that works across windows, frames and domains, and should be readily supportable in browser controls for thick-client EHRs.
+
 ```js
-
-var topic = "context.*";
-
-SMART
-  .messageBus
-  .subscribe(topic, onTopic)
-  .catch(failedSubscription)
+// App needs to know EHR's origin.
+// Add a smart_messaging_origin launch context parameter alongside the access_token
+// to tell the app what the EHR's origin will be
+(window.parent || window.opener).postMessage({
+  "messageId": <some guid>,
+  "authentication": {// maybe }
+  "body": {
+    "messageType": "fhir.create",
+    "payload": // see below
+  }
+}, targetOrigin)
 ```
 
-Where `onTopic` is a function like:
+In response, EHR sends a response like:
+```js
+appWindow.postMessage({
+  "messageId": <some new guid>,
+  "responseToMessageId": <original guid>
+  "body": { // as for FHIR's Bundle.entry.response
+    "status":,		// HTTP response codes, for simplicity, consistency
+    "location":,      // could be relative for scratchpad-like stuff?
+    "outcome":,       // include the resource as created
+  }
+}, targetOrigin)
+```
+
+We abstract away some of the messaging details via a simple SMART Messaging layer which accepts a messageType and payload and returns a promise that resolves with the response body.	
+
+## `messageType == ui.*`: Influence EHR UI
+
+An embedded SMART app improves the clinician’s user experience by closing itself or requesting the EHR to navigate the user to an appropriate activity. The `ui.done` messageType instructs the EHR to close the activity hosting the SMART app, and optionally navigates the user to an alternate activity:
 
 ```js
-function onTopic(data){
-  console.log("saw an event: ", topic, data);
+SMART.messaging.send({
+  "messageType": "ui.done",
+  "payload": {
+    "activityType": "problem-list" | "scratchpad" | ...,
+    "activityParameters": {
+      // Each ui activity defines its optional+required params
+      "patient": "123", 
+    }
+  }
+}).then((responsePayload) => {...})
+```
+
+Similarly, the SMART app can use the `ui.LaunchActivity` messageType to request navigation to an alternate activity without closing the app:
+
+```js
+SMART.messaging.send({
+  "messageType": "ui.launchActivity",
+  "payload": {
+    "activityType": "problem-list" | "scratchpad" | ...,
+    "activityParameters": {
+      // Each activity defines its optional+required params
+      "patient": "123", 
+    }
+  }
+}).then((responsePayload) => {...})
+```
+
+The EHR responds to all `ui` messageTypes with a boolean success parameter and an optional `details` string:
+```js
+{
+  "success": true | false,
+  "details": string explanation for user (optionally)
 }
 ```
 
-A client can unsubscribe via:
+## `messageType == fhir.*`: FHIR API Interactions
+
+While interacting with an embedded SMART app, a clinician may make decisions that should be implemented in the EHR with minimal clicks. SMART Messaging exposes an API to the clinician’s scratchpad within the EHR, which may contain FHIR resources unavailable on the RESTful FHIR API. For example, the proposed CDS Hooks decision workflow can be implemented through SMART Messaging.  
 
 ```js
-SMART
-  .messageBus
-  .unsubscribe(topic, onTopic)
+SMART.messaging.send({
+  "messageType": "fhir.[interaction-name]", // "fhir.create"| "fhir.update"| "fhir.read" | "fhir.search" | "fhir.delete"
+  "payload": {
+    "resourceType": "ServiceRequest", “status”: “draft”, …
+  }
+})
 ```
 
+SMART Messaging is designed to be compatible with CDS Hooks, and to implement the CDS Hooks decisions flow. For any CDS Hooks Actions array, you can create a list of SMART.messaging API calls:
 
-#### Publish a message
+* **`type`** is used to populate the `.messageType` ("create" -> "fhir.create", "update"->"fhir.update", delete->"fhir.delete")
+* **`resource`** is used to populate the `.payload.resource`
+* **`description`** is ignored… for now .payload.description`
+
+For example, a proposal to update a draft prescription in the context of a CS Hooks request might look like:
 
 ```js
-SMART
-  .messageBus
-  .publish(topic, data)
+SMART.messaging.send({
+  "messageType": "fhir.update",
+  "payload": {
+    "description": "Better, cheaper alternative..."
+    "resource": {
+    	"resourceType": "ServiceRequest", 
+        "id": "123",
+	"status": "draft" // more details below
+    }
+  }
+}).then((responsePayload) => {...})
 ```
 
-This function allows the app to publish messaging events to the EHR.
+## Authorization with SMART scopes
 
-## Rationale
+SMART Messaging uses OAuth 2.0 scopes. While a simple `MedicationRequest.read` scope authorizes a SMART app to not only query for a patient's prescriptions from the RESTful FHIR server, the same scope also authorizes an app to query the EHR's SMART container for a list of unsigned, draft orders that only exist in the memory of the EHR client.
+SMART Messaging enables capabilities outside of simple FHIR CRUD operations and are treated simply as additional scopes within the newly introduced SMART `messaging` scope category. For example, a SMART app could read the patient's prescribed medications, the list of not yet prescribed medications and also launch the native problem-list activity by requesting the following scopes:
 
-Using a `postMessage`-based message bus allows flexible, standards-based integration that works across windows and frames, and should be readily supportable in custom browser widgetse for thick-client EHRs.
- 
-## Applying to the use cases above
+* `­patient/Observation.read`
+* ­`patient/Patient.read`
+* `messaging/ui.launchActivity`
 
-1. Learning about change of context, or system shutdown. EHR publishes a message with a topic of `context.change` and data of `{"patient": "123"}`. Or a topic of `command.close`.
+### Scope examples
 
-2. Learning about ongoing events in the EHR. EHR publishes events on an ongoing basis such as topic of `navigation` with data of `{"from": "face-sheet", "to": "document-list"}`, or a topic of `prescription.new` with data of `{"resourceType": "MedicationPrescription", ...}`. Unless these events and navigation points are substantially standardized, this may have little value.
-
-3. Coordinating with other apps. In this case, totally ad-hoc events, published by a given app and subscribed from others, might be useful in their own right. Even if they weren't standardized in any why.  There is value in standardizing a mechanism to pass SMART context information (IE patient and provider information as well as the id_token and access_token) between SoF applications.  There could be a situation where developers build small SoF applications that can support being launched to directly, as well as embedded in a parent application.  Things like risk score calculators could be such a use case case.
-
-4. Allowing an app to communicate UX-relevant results back to the EHR.
-
-For example, an app could notify the EHR that it's done by sending:
-
-```js
-SMART
-  .messageBus
-  .publish("status.done")
+```
+ Location: https://ehr/authorize?
+  response_type=code&
+  client_id=app-client-id&
+  redirect_uri=https%3A%2F%2Fapp%2Fafter-auth&
+  launch=xyz123&
+  scope=+launch+patient%2FMedicationRequest.read+messaging%2Fui.launchActivity+openid+profile&
+  state=98wrghuwuogerg97&
+  aud=https://ehr/fhir
 ```
 
-An app could also pass along hints or instructions about what the EHR should do next, as in:
+Following the OAuth 2.0 handshake, the authorization server returns the authorized SMART launch parameters alongside the access_token. Note the `scope` and `smart_messaging_origin` values:
 
-```js
-SMART
-  .messageBus
-  .publish("status.done", {
-    navigateTo: "medication.prescribe",
-    recommendations: [{
-      create: {
-        resourceType: "MedicationOrder",
-        medicationCodeableConcept: {
-          coding: [{
-            display: "Hydrochlorothiazide 12.5 MG Oral Capsule",
-            system: "http://www.nlm.nih.gov/research/umls/rxnorm",
-            code: "199903"
-          }]
-        }
-      }
-    }]
-  })
 ```
+ {
+  "access_token": "i8hweunweunweofiwweoijewiwe",
+  "token_type": "bearer",
+  "expires_in": 3600,
+  "scope": "patient/Observation.read patient/Patient.read messaging/ui.launchActivity",
+  "smart_messaging_origin": "https://ehr.example.org",
+  "state": "98wrghuwuogerg97",
+  "patient":  "123",
+  "encounter": "456",
+}
+```
+
+## Limitations
+
+Using a `postMessage`-based message allows flexible, standards-based integration that works across windows and frames, and should be readily supportable in browser controls for thick-client EHRs.
+
+The use of web messaging requires the app to be a web application, which is either embedded within an iframe or launched from a window.
+
+SMART messaging is not a context synchronization specification (see http://fhircast.org for that). Rather, it’s a collection of functions available to a web app embedded within an EHR which supports tight workflow integration.   
+
+## Alternatives considered (with pro/con analysis)
+
+In deciding on `postMessage`, we considered several alternative techniques:
+
+### Redirect to an "I'm done" URL. 
+
+Details: This is how the pre-1.0 CDS Hooks specification worked, and how the original sandbox worked
+
+* **Pro**
+  * simple browser construct
+  * might work for native mobile apps too
+
+* **Con**
+  * hard to pass detailed payloads
+  * hard to authenticate payloads.
+  * enforces the user seeing a blank page
+  * doesn't allow a response payload
+  * doesn't allow EHR to send messages to the app (one-way channel only)
+
+
+### Pass along JS or decorate web browser control with a method
+
+Details: For example, the access token response coudl include a values like
+`"js_to_load": "https://otherdomain.example.org/ehr/actionPerformer.js"`, and the app would create a  `<script
+src="https://otherdomain.example.org/ehr/actionPerformer.js"/>` tag to load the relevant code. Then the app would have access to `smartMessaging.send()`, with a list of functions and contracts...
+
+
+* **Pro**
+  * gives EHRs flexibility for diverse architectures
+  * works with web and mobile apps
+
+* **Con**
+  * opens up a large attack surface.
+  * Nobody wants to get security review for this.
+
+### EHR hosts a HTTP API endpoint
+
+Details: This is effectively a standalone REST API endpoint for managing messages
+
+* **Pro**
+  * lots of experience, well understood security properties.
+  * works with web and native apps
+
+* **Con**
+  * EHR needs to route messages from its server back to the frontend
+  * EHR UI needs to understand inbound messages
+  * EHR can't easily send messages back to the app; it's a one-way channel unless you add in (long) polling
+
+### EHR hosts a Web Socket endpoint
+
+Details: This is similar to the standalone REST API endpoint option
+
+* **Pro**
+  * works with web and native apps
+
+* **Con**
+  * EHR needs to route messages from its server back to the frontend
+  * EHR UI needs to understand inbound messages
+  * Inconsistent/spotty browser support (?)
+
+
+### `window.postMessage` (**selected option**)
+
+Details: Message channel abstraction built on `postMessage`; see proposal above.
+
+* **Pro**
+  * good for queries with async responses
+  * works for bidirectional messaging
+
+* **Con**
+  * web apps only (not native mobile)
+  * IE<=10 [may be broken](https://stackoverflow.com/questions/16226924/is-cross-origin-postmessage-broken-in-ie10) with apps in new tabs -- but iframed apps probably work fine
+
+### SignalR, socket.io
+
+Details: Rely on a full-fledged library that supports multiple modalities of exchange with fallbacks
+
+* **Pro**
+  * enables bidirectional communication
+
+* **Con**
+  * not a standard; this pushes implementation details that we can't control
+
+### FHIRCast
+
+Details: Same tech as HTTP API (+experimental Websockets)
+
+* **Pro**
+  * handles context synchronization
+
+* **Con**
+  * EHR needs to route messages from its server back to the frontend
+  * EHR UI needs to understand inbound messages
+  * Unsuitable for static apps (app needs a REST API endpoint for async responses or incoming messages)
