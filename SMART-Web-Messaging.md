@@ -286,4 +286,4 @@ There are two aspects to this:
 * Does the container at all support messaging?
 * What messages are supported in this context?
 
-4. Does this need to be an initial handshake postmMssage? Do scopes in access_token already meet this need? Or do we need something like added details in a well-known/smart-configuration.json / documentation?
+4. Does (3) above need to be an initial handshake postMessage? Do scopes in access_token already meet this need? Or do we need something like added details in a well-known/smart-configuration.json / documentation?
