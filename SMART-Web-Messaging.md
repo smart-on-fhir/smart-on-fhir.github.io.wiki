@@ -101,7 +101,9 @@ While interacting with an embedded SMART app, a clinician may make decisions tha
 SMART.messaging.send({
   "messageType": "fhir.[interaction-name]", // "fhir.create"| "fhir.update"| "fhir.read" | "fhir.search" | "fhir.delete"
   "payload": {
-    "resourceType": "ServiceRequest", “status”: “draft”, …
+    "resourceType": "ServiceRequest", 
+    "status": "draft", 
+    …
   }
 })
 ```
