@@ -135,8 +135,7 @@ SMART.messaging.send({
 SMART Messaging uses OAuth 2.0 scopes. While a simple `MedicationRequest.read` scope authorizes a SMART app to not only query for a patient's prescriptions from the RESTful FHIR server, the same scope also authorizes an app to query the EHR's SMART container for a list of unsigned, draft orders that only exist in the memory of the EHR client.
 SMART Messaging enables capabilities outside of simple FHIR CRUD operations and are treated simply as additional scopes within the newly introduced SMART `messaging` scope category. For example, a SMART app could read the patient's prescribed medications, the list of not yet prescribed medications and also launch the native problem-list activity by requesting the following scopes:
 
-* `­patient/Observation.read`
-* ­`patient/Patient.read`
+* `­patient/MedicationRequest.read`
 * `messaging/ui.launchActivity`
 
 ### Scope examples
