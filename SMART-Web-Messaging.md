@@ -51,7 +51,7 @@ appWindow.postMessage({
 }, targetOrigin)
 ```
 
-We abstract away some of the messaging details via a simple SMART Messaging layer which accepts a messageType and payload and returns a promise that resolves with the response body.	
+For subsequent code samples, we abstract away some of the messaging details via a (theoretical) simple SMART Messaging layer, which accepts a messageType and payload and returns a promise that resolves with the response body.	
 
 ## `messageType == ui.*`: Influence EHR UI
 
