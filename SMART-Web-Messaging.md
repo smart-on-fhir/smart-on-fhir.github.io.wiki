@@ -29,12 +29,10 @@ A [`postMessage`-based messaging](https://developer.mozilla.org/en-US/docs/Web/A
 // Add a smart_messaging_origin launch context parameter alongside the access_token
 // to tell the app what the EHR's origin will be
 (window.parent || window.opener).postMessage({
-  "messageId": <some guid>,
   "authentication": {// maybe }
-  "body": {
-    "messageType": "fhir.create",
-    "payload": // see below
-  }
+  "messageId": <some guid>,
+  "messageType": "fhir.create",
+  "payload": // see below
 }, targetOrigin)
 ```
 
@@ -43,7 +41,7 @@ In response, EHR sends a response like:
 appWindow.postMessage({
   "messageId": <some new guid>,
   "responseToMessageId": <original guid>
-  "body": { // as for FHIR's Bundle.entry.response
+  "payload": { // as for FHIR's Bundle.entry.response
     "status":,		// HTTP response codes, for simplicity, consistency
     "location":,      // could be relative for scratchpad-like stuff?
     "outcome":,       // include the resource as created
@@ -51,21 +49,18 @@ appWindow.postMessage({
 }, targetOrigin)
 ```
 
-For subsequent code samples, we abstract away some of the messaging details via a (theoretical) simple SMART Messaging layer, which accepts a messageType and payload and returns a promise that resolves with the response body.	
+**For subsequent code samples, we abstract away some of the messaging details via a (theoretical) simple SMART Messaging layer, which accepts a messageType and payload and returns a promise that resolves with the response payload.**
 
 ## `messageType == ui.*`: Influence EHR UI
 
 An embedded SMART app improves the clinician’s user experience by closing itself or requesting the EHR to navigate the user to an appropriate activity. The `ui.done` messageType instructs the EHR to close the activity hosting the SMART app, and optionally navigates the user to an alternate activity:
 
 ```js
-SMART.messaging.send({
-  "messageType": "ui.done",
-  "payload": {
-    "activityType": "problem-list" | "scratchpad" | ...,
-    "activityParameters": {
-      // Each ui activity defines its optional+required params
-      "patient": "123", 
-    }
+SMART.messaging.send("ui.done", {
+  "activityType": "problem-list" | "scratchpad" | ...,
+  "activityParameters": {
+    // Each ui activity defines its optional+required params
+    "patient": "123", 
   }
 }).then((responsePayload) => {...})
 ```
@@ -73,19 +68,16 @@ SMART.messaging.send({
 Similarly, the SMART app can use the `ui.LaunchActivity` messageType to request navigation to an alternate activity without closing the app:
 
 ```js
-SMART.messaging.send({
-  "messageType": "ui.launchActivity",
-  "payload": {
-    "activityType": "problem-list" | "scratchpad" | ...,
-    "activityParameters": {
-      // Each activity defines its optional+required params
-      "patient": "123", 
-    }
+SMART.messaging.send("ui.launchActivity", {
+  "activityType": "problem-list" | "scratchpad" | ...,
+  "activityParameters": {
+    // Each activity defines its optional+required params
+    "patient": "123", 
   }
 }).then((responsePayload) => {...})
 ```
 
-The EHR responds to all `ui` messageTypes with a boolean success parameter and an optional `details` string:
+The EHR responds to all `ui` messageTypes with a payload that includes a boolean success parameter and an optional `details` string:
 ```js
 {
   "success": true | false,
@@ -98,14 +90,13 @@ The EHR responds to all `ui` messageTypes with a boolean success parameter and a
 While interacting with an embedded SMART app, a clinician may make decisions that should be implemented in the EHR with minimal clicks. SMART Messaging exposes an API to the clinician’s scratchpad within the EHR, which may contain FHIR resources unavailable on the RESTful FHIR API. For example, the proposed CDS Hooks decision workflow can be implemented through SMART Messaging.  
 
 ```js
-SMART.messaging.send({
-  "messageType": "fhir.[interaction-name]", // "fhir.create"| "fhir.update"| "fhir.read" | "fhir.search" | "fhir.delete"
-  "payload": {
+SMART.messaging.send(
+  "fhir.[interaction-name]", // "fhir.create"| "fhir.update"| "fhir.read" | "fhir.search" | "fhir.delete"
+  {
     "resourceType": "ServiceRequest", 
     "status": "draft", 
     …
-  }
-})
+  })
 ```
 
 SMART Messaging is designed to be compatible with CDS Hooks, and to implement the CDS Hooks decisions flow. For any CDS Hooks Actions array, you can create a list of SMART.messaging API calls:
@@ -117,15 +108,12 @@ SMART Messaging is designed to be compatible with CDS Hooks, and to implement th
 For example, a proposal to update a draft prescription in the context of a CS Hooks request might look like:
 
 ```js
-SMART.messaging.send({
-  "messageType": "fhir.update",
-  "payload": {
-    "description": "Better, cheaper alternative..."
-    "resource": {
-    	"resourceType": "ServiceRequest", 
-        "id": "123",
-	"status": "draft" // more details below
-    }
+SMART.messaging.send("fhir.update", {
+  "description": "Better, cheaper alternative..."
+  "resource": {
+    "resourceType": "ServiceRequest", 
+    "id": "123",
+    "status": "draft" // more details below
   }
 }).then((responsePayload) => {...})
 ```
