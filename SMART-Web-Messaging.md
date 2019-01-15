@@ -91,18 +91,18 @@ While interacting with an embedded SMART app, a clinician may make decisions tha
 
 ```js
 SMART.messaging.send(
-  "scratchpad.[interaction-name]", // "create"| "update"| "read" | "search" | "delete"
-  {
+  // "create"| "update"| "read" | "search" | "delete"
+  "scratchpad.[interaction-name]", {
     "resourceType": "ServiceRequest", 
     "status": "draft", 
-    …
+    ...
   })
 ```
 
 SMART Messaging is designed to be compatible with CDS Hooks, and to implement the CDS Hooks decisions flow. For any CDS Hooks Actions array, you can create a list of SMART.messaging API calls:
 
-* **`type`** is used to populate the `.messageType` ("create" -> "scratchpad.create", "update"->"scratchpad.update", delete->"scratchpad.delete")
-* **`resource`** is used to populate the `.payload.resource`
+* Suggestion type: used to populate the payload's `.messageType` ("create" -> "scratchpad.create", "update"->"scratchpad.update", delete->"scratchpad.delete")
+* Resource body: used to populate the the payload's `.payload.resource`
 
 For example, a proposal to update a draft prescription in the context of a CS Hooks request might look like:
 
