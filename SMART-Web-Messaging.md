@@ -31,7 +31,7 @@ A [`postMessage`-based messaging](https://developer.mozilla.org/en-US/docs/Web/A
 (window.parent || window.opener).postMessage({
   "authentication": {// maybe }
   "messageId": <some guid>,
-  "messageType": "fhir.create",
+  "messageType": "scratchpad.create",
   "payload": // see below
 }, targetOrigin)
 ```
@@ -85,13 +85,13 @@ The EHR responds to all `ui` messageTypes with a payload that includes a boolean
 }
 ```
 
-## `messageType == fhir.*`: FHIR API Interactions
+## `messageType == scratchpad.*`: FHIR API Interactions
 
 While interacting with an embedded SMART app, a clinician may make decisions that should be implemented in the EHR with minimal clicks. SMART Messaging exposes an API to the clinician’s scratchpad within the EHR, which may contain FHIR resources unavailable on the RESTful FHIR API. For example, the proposed CDS Hooks decision workflow can be implemented through SMART Messaging.  
 
 ```js
 SMART.messaging.send(
-  "fhir.[interaction-name]", // "fhir.create"| "fhir.update"| "fhir.read" | "fhir.search" | "fhir.delete"
+  "scratchpad.[interaction-name]", // "create"| "update"| "read" | "search" | "delete"
   {
     "resourceType": "ServiceRequest", 
     "status": "draft", 
@@ -101,14 +101,14 @@ SMART.messaging.send(
 
 SMART Messaging is designed to be compatible with CDS Hooks, and to implement the CDS Hooks decisions flow. For any CDS Hooks Actions array, you can create a list of SMART.messaging API calls:
 
-* **`type`** is used to populate the `.messageType` ("create" -> "fhir.create", "update"->"fhir.update", delete->"fhir.delete")
+* **`type`** is used to populate the `.messageType` ("create" -> "scratchpad.create", "update"->"scratchpad.update", delete->"scratchpad.delete")
 * **`resource`** is used to populate the `.payload.resource`
 * **`description`** is ignored… for now .payload.description`
 
 For example, a proposal to update a draft prescription in the context of a CS Hooks request might look like:
 
 ```js
-SMART.messaging.send("fhir.update", {
+SMART.messaging.send("scratchpad.update", {
   "description": "Better, cheaper alternative..."
   "resource": {
     "resourceType": "ServiceRequest", 
