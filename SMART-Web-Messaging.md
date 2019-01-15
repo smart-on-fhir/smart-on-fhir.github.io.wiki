@@ -103,15 +103,14 @@ SMART Messaging is designed to be compatible with CDS Hooks, and to implement th
 
 * **`type`** is used to populate the `.messageType` ("create" -> "scratchpad.create", "update"->"scratchpad.update", delete->"scratchpad.delete")
 * **`resource`** is used to populate the `.payload.resource`
-* **`description`** is ignored… for now .payload.description`
 
 For example, a proposal to update a draft prescription in the context of a CS Hooks request might look like:
 
 ```js
+// Update to a better, cheaper alternative prescription
 SMART.messaging.send("scratchpad.update", {
-  "description": "Better, cheaper alternative..."
   "resource": {
-    "resourceType": "ServiceRequest", 
+    "resourceType": "MedicationRequest", 
     "id": "123",
     "status": "draft" // more details below
   }
