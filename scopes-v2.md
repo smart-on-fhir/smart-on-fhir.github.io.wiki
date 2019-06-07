@@ -31,10 +31,10 @@ Similarly, the patient may not wish to share her contact information, such as em
 
 > ```
 > clinical-scope ::= ( 'patient' | 'user' | 'system'  ) 
-> '/' ( fhir-resource ) '.' 
-> [ ('active-only' | 'no-contact' ) '.'] 
-> [ fhir-resource-category '.' ] 
-> ( 'read' | 'write' | 'search' | 'update' | 'delete' )`
+>    '/' ( fhir-resource ) '.' 
+>    [ ('active-only' | 'no-contact' ) '.'] 
+>    [ fhir-resource-category '.' ] 
+>    ( 'read' | 'write' | 'search' | 'update' | 'delete' )`
 > ```
 
 
