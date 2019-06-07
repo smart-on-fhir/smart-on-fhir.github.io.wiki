@@ -6,7 +6,7 @@ Currently, SMART defines a syntax for OAuth 2.0 scopes referred to as [Clinical 
 > ```
 > ![Clinical scope syntax diagram](http://hl7.org/fhir/smart-app-launch/scopes-and-launch-context/clinical-scope-syntax-diagram.png)
 
-This diagram should be updated to include system alongside `patient` and `user` per [SMART Backend Services](http://hl7.org/fhir/us/bulkdata/2019May/authorization/index.html#scopes). 
+This diagram should be updated to include `system` alongside `patient` and `user` per [SMART Backend Services](http://hl7.org/fhir/us/bulkdata/2019May/authorization/index.html#scopes). 
 
 Although this current scope syntax has worked well in many ways, additional needs have been uncovered during its widespread implementation. 
 
@@ -18,18 +18,19 @@ A patient, authorizing an exercise app to read or write her steps, blood pressur
 * activity
 * ...
 
-How do we enable the patient to distinguish and authorize between these classes of data? Each of these categories are sufficiently different classes of data for the maturing FHIR data model to distinguish between them. Additional FHIR resources which define `category` or "subresource" type classes include:
-* `Condition.category`: `problem-list-item`, `encounter-diagnosis`
-* ... TODO
-* Perhaps `Basic.code`: <any FHIR resource ...>  
+Depending upon her age, the patient's electronic health data may stretch back to birth. Should the app be able to access details about her chicken pox from childhood? Alternatively, she should be able to restrict the app to only active Conditions, allergies and meds. 
 
-Could a simple enhancement to the existing SMART scope syntax enable the patient to distinguish between these classes of data? Something like:
-> ```
-> clinical-scope ::= ( 'patient' | 'user' | 'system'  ) '/' ( fhir-resource | '*' ) '.' [ fhir-resource-category '.' ] ( 'read' | 'write' | '*' )`
-> ```
+Similarly, the patient may not wish to share her contact information, such as email, phone numbers and home addresses -- to prevent everything from simple spam to domestic violence. 
 
 ## Needs for a v2 SMART scope syntax
 * Patient understandable scopes
 * Representation of FHIR "subresources"
+* _active-only_
+* _contact-information_
 * ...
-* <your need here>
+
+> ```
+> clinical-scope ::= ( 'patient' | 'user' | 'system'  ) '/' ( fhir-resource ) '.' [ ('active-only' | 'no-contact' ) '.'] [ fhir-resource-category '.' ] ( 'read' | 'write' | 'search' | 'update' | 'delete' )`
+> ```
+
+
