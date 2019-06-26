@@ -29,4 +29,5 @@ See definitions for `POST` above.
 
 After posting an initial definition or an update, the client can `GET` the Group to determine its current members as known to the server. In the `GET` response, all references should be conveyed with server-specific resource ids. In other words, the Group is returned to the client once all matching/reconciling has been completed.
 
+## What's next?
 See https://github.com/smart-on-fhir/smart-on-fhir.github.io/wiki/Bulk-Data-for-an-Attributed-Patient-Population for details on how a clinical provider can fetch data from a payer for an attributed population.
