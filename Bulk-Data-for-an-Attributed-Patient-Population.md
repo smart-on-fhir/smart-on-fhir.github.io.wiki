@@ -1,8 +1,8 @@
-*This page describes the process by which an organization responsible for clinical care in a value-based arrangement can download data about an attributed population from a payer.*
+*This page describes the process by which an organization responsible for clinical care, typically in a value-based arrangement, can download data about an attributed population from a payer.*
 
 ## Preconditions
 
-1. Payer and clinical provider have a pre-existing risk-based contract
+1. Payer and clinical provider have a pre-existing agreement
 2. Payer has algorithms to attribute a population of patients to the clinical provider
 
 ## API Definition
@@ -68,13 +68,17 @@ Using a `Group.id` from the matching group, a client can kick off an export.
 ### Step 3: Client exports data for the Group
 `/Group/goodhealthroster/$export?_since=2018-07-01T00:00:00Z`
 
-Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. For example if the client issues a request with `&_type=Patient,Coverage`, the returned results would include:
+Per the [bulk data api spec](https://github.com/smart-on-fhir/fhir-bulk-data-docs/blob/master/export.md#endpoint---group-of-patients), the `$export` operation returns the supported and authorized resources. For example if the client issues a request with `&_type=Patient,Coverage,ExplanationOfBenefit`, the returned results would include:
 
 #### Patient
-A file of Patient resources contain the attributed patients' demographics and any known mrns.
+A file of Patient resources containing the attributed patients' demographics and any known mrns.
 
 #### Coverage
-A file of Coverage resources contain the attributes patients' payer member identifiers, dates of coverage, etc.
+A file of Coverage resources containing the attributed patients' payer member identifiers, dates of coverage, etc.
 This operation returns a Group with enumerated members in `Group.member[]`, as described above.
 
 TODO: which properties of `Coverage` to use? At least include `Coverage.class.value` which is where the plan number goes.
+
+#### ExplanationOfBenefit
+A file of ExplanationOfBenefit resources containing the attributed patients' claim request and adjudication information.
+
