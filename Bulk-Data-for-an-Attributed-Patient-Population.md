@@ -11,7 +11,7 @@ This document describes how a clinical provider can determine the attribution li
 
 In the context of shared risk contracts, clinical providers require three critical types of data:
 
-1. *Patient attribution* defines the patients for which the organization is responsible.
+1. *Patient attribution* defines the patients for which the clinical organization is responsible.
 2. *Paid claims* describe the attributed patients' utilization of healthcare. 
 3. *Quality measures* are the shared understanding of metrics defined in the shared risk contract.
 
