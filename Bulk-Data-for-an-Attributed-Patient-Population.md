@@ -22,7 +22,7 @@ The Bulk Data specification leaves some of these details out of scope, so this d
 
 When the server maintains an attribution list of patients associated with a given practitioner or organization, a client can access this list by:
 
-`/Organization?id=<TIN or NPI>`
+`/Organization?id=<TIN or NPI or CMS-ACO-ID>`
 
 ```
 {
