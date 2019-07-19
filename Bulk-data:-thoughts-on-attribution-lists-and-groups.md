@@ -31,3 +31,6 @@ After posting an initial definition or an update, the client can `GET` the Group
 
 ## What's next?
 See https://github.com/smart-on-fhir/smart-on-fhir.github.io/wiki/Bulk-Data-for-an-Attributed-Patient-Population for details on how a clinical provider can fetch data from a payer for an attributed population.
+
+## Outstanding questions
+* Should/could the bulk data reasonably identify the attribution methodology/rationale responsible for why each beneficiary is part of the group? (E.g. [‘voluntarily aligned’](https://www.partners.org/Assets/Documents/For-Patients/ACO/Voluntary-Alignment-FAQ-for-Beneficiaries-and-their-Caregivers.pdf) beneficiaries might not have had any services performed by the NPI/TINs in the ACO, but would still be attributed to them).
